@@ -537,3 +537,11 @@ main {
     color: var(--green);
     font-size: 19px;
 }
+
+/* FUNCIONES ADICIONALES */
+.buscador-label { display:block; margin:18px 0 7px; font-size:12px; font-weight:bold; }
+.campo-busqueda { width:100%; padding:13px; border:1px solid #e1e8e3; border-radius:10px; background:#fff; font-size:14px; }
+.texto-ayuda { color:var(--muted); font-size:12px; line-height:1.5; margin-bottom:12px; }
+.acciones-cliente { display:flex; gap:8px; align-items:center; margin-top:12px; }
+.acciones-cliente .boton-secundario, .acciones-cliente .boton-eliminar { width:auto; margin-top:0; padding:9px 12px; }
+.acciones-cliente .boton-secundario { font-size:11px; }
