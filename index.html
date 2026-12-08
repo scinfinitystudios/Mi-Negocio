@@ -147,6 +147,62 @@
 
         </section>
 
+
+        <!-- VENTAS -->
+        <section id="ventasView" class="vista" hidden>
+            <div class="encabezado-vista">
+                <h2>Ventas</h2>
+                <p>Consulta tus ventas registradas.</p>
+            </div>
+            <button class="boton-principal" id="nuevaVentaDesdeVentas">+ Registrar venta</button>
+            <div class="lista-productos">
+                <h3>Historial de ventas</h3>
+                <div id="listaVentas"></div>
+            </div>
+        </section>
+
+        <!-- CLIENTES -->
+        <section id="clientesView" class="vista" hidden>
+            <div class="encabezado-vista">
+                <h2>Clientes</h2>
+                <p>Guarda y consulta los datos de tus clientes.</p>
+            </div>
+            <div class="formulario-producto">
+                <h3>Agregar cliente</h3>
+                <label for="nombreCliente">Nombre</label>
+                <input id="nombreCliente" type="text" placeholder="Nombre del cliente">
+                <label for="telefonoCliente">Teléfono (opcional)</label>
+                <input id="telefonoCliente" type="tel" placeholder="Número de teléfono">
+                <button class="boton-principal" id="guardarCliente" style="margin-top:18px">Guardar cliente</button>
+            </div>
+            <div class="lista-productos">
+                <h3>Mis clientes</h3>
+                <div id="listaClientes"></div>
+            </div>
+        </section>
+
+        <!-- MAS -->
+        <section id="masView" class="vista" hidden>
+            <div class="encabezado-vista">
+                <h2>Más opciones</h2>
+                <p>Accesos rápidos para administrar tu negocio.</p>
+            </div>
+            <div class="acciones">
+                <button class="accion" id="gastoDesdeMas">
+                    <span class="accion-icono gasto">−</span>
+                    <span>Registrar gasto</span>
+                </button>
+                <button class="accion" id="productosDesdeMas">
+                    <span class="accion-icono producto">▦</span>
+                    <span>Ver inventario</span>
+                </button>
+            </div>
+            <div class="vacio">
+                <p>Mi negocio</p>
+                <small>Los datos se guardan en este dispositivo mediante el almacenamiento local del navegador.</small>
+            </div>
+        </section>
+
     </main>
 
     <!-- NAVEGACIÓN -->
