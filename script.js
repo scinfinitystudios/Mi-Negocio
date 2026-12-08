@@ -356,9 +356,7 @@ function confirmarVenta() {
 
 document.getElementById("btnVenta").addEventListener("click", abrirNuevaVenta);
 
-document.getElementById("btnGasto").addEventListener("click", () => {
-    registrar("gasto");
-});
+document.getElementById("btnGasto").addEventListener("click", abrirFormularioGasto);
 
 document.getElementById("btnProducto").addEventListener("click", () => {
     cambiarVista("productos");
