@@ -1,10 +1,12 @@
 
 let movimientos = JSON.parse(localStorage.getItem("movimientos")) || [];
 let productos = JSON.parse(localStorage.getItem("productos")) || [];
+let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
 
 function guardarDatos() {
     localStorage.setItem("movimientos", JSON.stringify(movimientos));
     localStorage.setItem("productos", JSON.stringify(productos));
+    localStorage.setItem("clientes", JSON.stringify(clientes));
 }
 
 function formato(monto) {
@@ -115,9 +117,9 @@ function cambiarVista(nombre) {
         );
     });
 
-    if (nombre === "productos") {
-        mostrarProductos();
-    }
+    if (nombre === "productos") mostrarProductos();
+    if (nombre === "ventas") mostrarVentas();
+    if (nombre === "clientes") mostrarClientes();
 }
 
 /* PRODUCTOS */
@@ -282,16 +284,81 @@ document.getElementById("cancelarProducto").addEventListener("click", cerrarForm
 /* MENU INFERIOR */
 
 document.querySelectorAll(".nav-item").forEach(boton => {
-    boton.addEventListener("click", () => {
-        const seccion = boton.dataset.seccion;
-
-        if (seccion === "inicio" || seccion === "productos") {
-            cambiarVista(seccion);
-        } else {
-            alert("El módulo de " + seccion + " estará disponible próximamente.");
-        }
-    });
+    boton.addEventListener("click", () => cambiarVista(boton.dataset.seccion));
 });
+
+function mostrarVentas() {
+    const lista = document.getElementById("listaVentas");
+    const ventas = movimientos.filter(m => m.tipo === "venta");
+    lista.innerHTML = "";
+    if (ventas.length === 0) {
+        lista.innerHTML = '<div class="vacio"><p>Aún no tienes ventas.</p><small>Las ventas que registres aparecerán aquí.</small></div>';
+        return;
+    }
+    ventas.forEach(v => {
+        const item = document.createElement("div");
+        item.className = "movimiento";
+        const titulo = document.createElement("strong");
+        titulo.textContent = v.concepto;
+        const fecha = document.createElement("small");
+        fecha.textContent = v.fecha;
+        const monto = document.createElement("b");
+        monto.textContent = "+" + formato(v.monto);
+        monto.style.color = "#16a36a";
+        item.append(titulo, fecha, monto);
+        lista.appendChild(item);
+    });
+}
+
+function guardarCliente() {
+    const nombre = document.getElementById("nombreCliente").value.trim();
+    const telefono = document.getElementById("telefonoCliente").value.trim();
+    if (!nombre) {
+        alert("Escribe el nombre del cliente.");
+        return;
+    }
+    clientes.push({ id: Date.now(), nombre, telefono });
+    guardarDatos();
+    document.getElementById("nombreCliente").value = "";
+    document.getElementById("telefonoCliente").value = "";
+    mostrarClientes();
+    alert("Cliente guardado correctamente.");
+}
+
+function mostrarClientes() {
+    const lista = document.getElementById("listaClientes");
+    lista.innerHTML = "";
+    if (clientes.length === 0) {
+        lista.innerHTML = '<div class="vacio"><p>Aún no tienes clientes.</p><small>Agrega tu primer cliente usando el formulario.</small></div>';
+        return;
+    }
+    clientes.forEach(cliente => {
+        const tarjeta = document.createElement("div");
+        tarjeta.className = "producto-card";
+        const nombre = document.createElement("div");
+        nombre.className = "producto-nombre";
+        nombre.textContent = cliente.nombre;
+        const telefono = document.createElement("div");
+        telefono.className = "producto-detalles";
+        telefono.textContent = cliente.telefono ? "Teléfono: " + cliente.telefono : "Sin teléfono registrado";
+        const eliminar = document.createElement("button");
+        eliminar.className = "boton-eliminar";
+        eliminar.textContent = "Eliminar cliente";
+        eliminar.addEventListener("click", () => {
+            if (!confirm("¿Quieres eliminar a " + cliente.nombre + "?")) return;
+            clientes = clientes.filter(c => c.id !== cliente.id);
+            guardarDatos();
+            mostrarClientes();
+        });
+        tarjeta.append(nombre, telefono, eliminar);
+        lista.appendChild(tarjeta);
+    });
+}
+
+document.getElementById("guardarCliente").addEventListener("click", guardarCliente);
+document.getElementById("nuevaVentaDesdeVentas").addEventListener("click", () => registrar("venta"));
+document.getElementById("gastoDesdeMas").addEventListener("click", () => registrar("gasto"));
+document.getElementById("productosDesdeMas").addEventListener("click", () => cambiarVista("productos"));
 
 /* INICIAR APLICACION */
 
