@@ -1,0 +1,10 @@
+{
+  "name": "Mi negocio",
+  "short_name": "Mi negocio",
+  "description": "Administra los productos e inventario de tu negocio.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#101827",
+  "lang": "es-PE"
+}
