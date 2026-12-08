@@ -1,64 +1,183 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="Mi negocio: administra tus productos e inventario desde tu teléfono.">
-  <title>Mi negocio</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10251f">
+    <title>Mi negocio</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="Mi negocio, inicio"><span class="brand-mark">M</span><span>Mi negocio<small>ADMINISTRACIÓN</small></span></a>
-      <nav class="main-nav" aria-label="Navegación principal">
-        <button class="nav-link active" data-view="inicio"><span>▦</span>Resumen</button>
-        <button class="nav-link" data-view="productos"><span>▤</span>Productos</button>
-        <button class="nav-link" data-view="ventas" disabled><span>↗</span>Ventas <small>Próximamente</small></button>
-        <button class="nav-link" data-view="gastos" disabled><span>↘</span>Gastos <small>Próximamente</small></button>
-        <button class="nav-link" data-view="clientes" disabled><span>♙</span>Clientes <small>Próximamente</small></button>
-        <button class="nav-link" data-view="reportes" disabled><span>▥</span>Reportes <small>Próximamente</small></button>
-      </nav>
-      <div class="sidebar-footer"><span class="status-dot"></span> Tus datos se guardan en este dispositivo</div>
-    </aside>
-    <main class="main-content">
-      <header class="topbar"><div><p class="eyebrow">GESTIÓN DE TU NEGOCIO</p><h1 id="page-title">Resumen</h1></div><div class="topbar-date" id="today-label"></div></header>
-      <section id="view-inicio" class="view">
-        <div class="welcome"><div><p class="eyebrow light">PANEL PRINCIPAL</p><h2>Bienvenido a Mi negocio</h2><p>Controla tus productos e inventario desde un solo lugar.</p></div><div class="welcome-icon">▦</div></div>
-        <div class="stats-grid">
-          <article class="stat-card"><span class="stat-label">Productos registrados</span><strong id="stat-products">0</strong><span class="stat-note">En tu inventario</span></article>
-          <article class="stat-card"><span class="stat-label">Unidades disponibles</span><strong id="stat-units">0</strong><span class="stat-note">Stock total</span></article>
-          <article class="stat-card"><span class="stat-label">Productos con poco stock</span><strong id="stat-low">0</strong><span class="stat-note">Revisa estos productos</span></article>
+<div class="app">
+
+    <header class="topbar">
+        <div>
+            <span class="saludo">BIENVENIDO</span>
+            <h1>Mi negocio <span>⌄</span></h1>
         </div>
-        <div class="panel"><div class="panel-heading"><div><h3>Accesos rápidos</h3><p>Continúa administrando tu negocio.</p></div></div><button class="primary-button" data-go="productos">＋ Registrar producto</button></div>
-        <div class="panel"><div class="panel-heading"><div><h3>Inventario reciente</h3><p>Los últimos productos que registraste.</p></div><button class="text-button" data-go="productos">Ver productos →</button></div><div id="recent-products" class="recent-list"><div class="empty-state compact">Todavía no has registrado productos.</div></div></div>
-      </section>
-      <section id="view-productos" class="view hidden">
-        <div class="section-intro"><div><h2>Productos e inventario</h2><p>Registra y mantén actualizado el stock de tu negocio.</p></div><button id="new-product-btn" class="primary-button">＋ Nuevo producto</button></div>
-        <div class="product-summary"><div><span class="stat-label">Productos</span><strong id="products-count">0</strong></div><div><span class="stat-label">Unidades en stock</span><strong id="units-count">0</strong></div><div><span class="stat-label">Stock bajo</span><strong id="low-count">0</strong></div></div>
-        <div class="panel inventory-panel">
-          <div class="panel-heading inventory-heading"><div><h3>Tu inventario</h3><p>Todos tus productos registrados.</p></div><label class="search-box"><span>⌕</span><input id="product-search" type="search" placeholder="Buscar producto..." aria-label="Buscar producto"></label></div>
-          <div class="table-wrap"><table><thead><tr><th>PRODUCTO</th><th>COSTO</th><th>PRECIO DE VENTA</th><th>STOCK</th><th>ESTADO</th><th></th></tr></thead><tbody id="products-table"><tr><td colspan="6" class="empty-cell">Aún no hay productos. Registra el primero.</td></tr></tbody></table></div>
-        </div>
-        <p class="privacy-note">🔒 Tus productos se guardan localmente en este dispositivo.</p>
-      </section>
+        <button class="perfil">M</button>
+    </header>
+
+    <main>
+
+        <!-- INICIO -->
+        <section id="inicioView" class="vista">
+
+            <section class="balance">
+                <div class="balance-top">
+                    <span>VENTAS DE HOY</span>
+                    <span class="estado">● En actividad</span>
+                </div>
+                <h2 id="ventas">S/ 0.00</h2>
+                <div class="balance-footer">
+                    <span>Resumen de tu negocio</span>
+                    <span>Hoy</span>
+                </div>
+            </section>
+
+            <section class="indicadores">
+                <div class="indicador">
+                    <span class="icono verde">↗</span>
+                    <p>Ganancias</p>
+                    <h3 id="ganancias">S/ 0.00</h3>
+                </div>
+
+                <div class="indicador">
+                    <span class="icono rojo">↘</span>
+                    <p>Gastos</p>
+                    <h3 id="gastos">S/ 0.00</h3>
+                </div>
+            </section>
+
+            <section class="seccion">
+                <div class="titulo-seccion">
+                    <h2>Acciones rápidas</h2>
+                </div>
+
+                <div class="acciones">
+                    <button class="accion" id="btnVenta">
+                        <span class="accion-icono venta">＋</span>
+                        <span>Nueva venta</span>
+                    </button>
+
+                    <button class="accion" id="btnProducto">
+                        <span class="accion-icono producto">▦</span>
+                        <span>Productos</span>
+                    </button>
+
+                    <button class="accion" id="btnGasto">
+                        <span class="accion-icono gasto">−</span>
+                        <span>Nuevo gasto</span>
+                    </button>
+
+                    <button class="accion" id="btnCliente">
+                        <span class="accion-icono cliente">♙</span>
+                        <span>Clientes</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="seccion movimientos">
+                <div class="titulo-seccion">
+                    <h2>Movimientos recientes</h2>
+                </div>
+                <div id="listaMovimientos"></div>
+            </section>
+
+        </section>
+
+        <!-- PRODUCTOS E INVENTARIO -->
+        <section id="productosView" class="vista" hidden>
+
+            <div class="encabezado-vista">
+                <h2>Mis productos</h2>
+                <p>Administra tu inventario y existencias.</p>
+            </div>
+
+            <div class="inventario-resumen">
+                <div>
+                    <span>Total de productos</span>
+                    <h3 id="totalProductos">0</h3>
+                </div>
+                <div>
+                    <span>Stock bajo</span>
+                    <h3 id="stockBajo">0</h3>
+                </div>
+            </div>
+
+            <button class="boton-principal" id="abrirFormulario">
+                + Agregar producto
+            </button>
+
+            <div id="formularioProducto" class="formulario-producto" hidden>
+                <h3>Nuevo producto</h3>
+
+                <label for="nombreProducto">Nombre del producto</label>
+                <input id="nombreProducto" type="text"
+                    placeholder="Ej. Arroz">
+
+                <label for="costoProducto">Precio de compra (S/)</label>
+                <input id="costoProducto" type="number"
+                    min="0" step="0.01" placeholder="0.00">
+
+                <label for="precioProducto">Precio de venta (S/)</label>
+                <input id="precioProducto" type="number"
+                    min="0" step="0.01" placeholder="0.00">
+
+                <label for="cantidadProducto">Cantidad disponible</label>
+                <input id="cantidadProducto" type="number"
+                    min="0" step="1" placeholder="0">
+
+                <div class="botones-formulario">
+                    <button id="guardarProducto" class="boton-principal">
+                        Guardar producto
+                    </button>
+                    <button id="cancelarProducto" class="boton-secundario">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+
+            <div class="lista-productos">
+                <h3>Inventario</h3>
+                <div id="listaProductos"></div>
+            </div>
+
+        </section>
+
     </main>
-  </div>
-  <nav class="mobile-nav" aria-label="Navegación móvil"><button class="mobile-link active" data-view="inicio"><span>▦</span>Inicio</button><button class="mobile-link" data-view="productos"><span>▤</span>Productos</button></nav>
-  <dialog id="product-dialog" class="product-dialog">
-    <form id="product-form">
-      <div class="dialog-heading"><div><p class="eyebrow">INVENTARIO</p><h2 id="dialog-title">Nuevo producto</h2></div><button type="button" class="close-button" id="close-dialog" aria-label="Cerrar">×</button></div>
-      <input type="hidden" id="product-id">
-      <label>Nombre del producto<input id="product-name" type="text" maxlength="80" placeholder="Ej. Arroz extra 1 kg" required></label>
-      <div class="form-grid"><label>Costo (S/)<input id="product-cost" type="number" min="0" step="0.01" placeholder="0.00" required></label><label>Precio de venta (S/)<input id="product-price" type="number" min="0" step="0.01" placeholder="0.00" required></label></div>
-      <label>Cantidad disponible<input id="product-quantity" type="number" min="0" step="1" placeholder="0" required></label>
-      <p id="form-error" class="form-error" role="alert"></p>
-      <div class="dialog-actions"><button type="button" class="secondary-button" id="cancel-dialog">Cancelar</button><button type="submit" class="primary-button">Guardar producto</button></div>
-    </form>
-  </dialog>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="script.js"></script>
+
+    <!-- NAVEGACIÓN -->
+    <nav class="menu-inferior">
+        <button class="nav-item activo" data-seccion="inicio">
+            <span>⌂</span>
+            <small>Inicio</small>
+        </button>
+
+        <button class="nav-item" data-seccion="ventas">
+            <span>▤</span>
+            <small>Ventas</small>
+        </button>
+
+        <button class="nav-item" data-seccion="productos">
+            <span>▦</span>
+            <small>Productos</small>
+        </button>
+
+        <button class="nav-item" data-seccion="clientes">
+            <span>♙</span>
+            <small>Clientes</small>
+        </button>
+
+        <button class="nav-item" data-seccion="mas">
+            <span>☰</span>
+            <small>Más</small>
+        </button>
+    </nav>
+
+</div>
+
+<script src="script.js"></script>
 </body>
 </html>
