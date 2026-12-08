@@ -272,7 +272,7 @@ document.getElementById("btnProducto").addEventListener("click", () => {
 });
 
 document.getElementById("btnCliente").addEventListener("click", () => {
-    alert("El módulo de clientes lo construiremos próximamente.");
+    cambiarVista("clientes");
 });
 
 document.getElementById("abrirFormulario").addEventListener("click", abrirFormulario);
