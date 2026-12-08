@@ -169,10 +169,9 @@
                 </select>
                 <label for="cantidadVenta">Cantidad</label>
                 <input id="cantidadVenta" type="number" min="1" step="1" value="1">
-                <label for="clienteVenta">Cliente (opcional)</label>
-                <select id="clienteVenta">
-                    <option value="">Venta sin cliente</option>
-                </select>
+                <label for="precioVenta">Precio por unidad (S/)</label>
+                <input id="precioVenta" type="number" min="0.01" step="0.01" placeholder="Precio del producto">
+                <small id="ayudaPrecioVenta" class="texto-ayuda">El precio registrado se cargará automáticamente.</small>
                 <div class="total-venta">Total: <strong id="totalVenta">S/ 0.00</strong></div>
                 <div class="botones-formulario">
                     <button id="confirmarVenta" class="boton-principal">Guardar venta</button>
