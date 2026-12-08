@@ -257,11 +257,102 @@ function mostrarProductos() {
     });
 }
 
+/* REGISTRO DE VENTAS CON INVENTARIO */
+
+function abrirNuevaVenta() {
+    cambiarVista("ventas");
+    const formulario = document.getElementById("formularioVenta");
+    formulario.hidden = false;
+    cargarOpcionesVenta();
+    actualizarTotalVenta();
+    document.getElementById("productoVenta").focus();
+}
+
+function cargarOpcionesVenta() {
+    const selectorProducto = document.getElementById("productoVenta");
+    const selectorCliente = document.getElementById("clienteVenta");
+    selectorProducto.innerHTML = '<option value="">Selecciona un producto</option>';
+    selectorCliente.innerHTML = '<option value="">Venta sin cliente</option>';
+
+    productos.filter(p => p.cantidad > 0).forEach(producto => {
+        const opcion = document.createElement("option");
+        opcion.value = String(producto.id);
+        opcion.textContent = producto.nombre + " · " + formato(producto.precio) +
+            " · Stock: " + producto.cantidad;
+        selectorProducto.appendChild(opcion);
+    });
+
+    clientes.forEach(cliente => {
+        const opcion = document.createElement("option");
+        opcion.value = String(cliente.id);
+        opcion.textContent = cliente.nombre;
+        selectorCliente.appendChild(opcion);
+    });
+}
+
+function actualizarTotalVenta() {
+    const idProducto = Number(document.getElementById("productoVenta").value);
+    const cantidad = Number(document.getElementById("cantidadVenta").value);
+    const producto = productos.find(p => p.id === idProducto);
+    const total = producto && Number.isInteger(cantidad) && cantidad > 0
+        ? producto.precio * cantidad : 0;
+    document.getElementById("totalVenta").textContent = formato(total);
+}
+
+function cerrarFormularioVenta() {
+    document.getElementById("formularioVenta").hidden = true;
+    document.getElementById("productoVenta").value = "";
+    document.getElementById("cantidadVenta").value = "1";
+    document.getElementById("clienteVenta").value = "";
+    actualizarTotalVenta();
+}
+
+function confirmarVenta() {
+    const idProducto = Number(document.getElementById("productoVenta").value);
+    const cantidad = Number(document.getElementById("cantidadVenta").value);
+    const idCliente = Number(document.getElementById("clienteVenta").value);
+    const producto = productos.find(p => p.id === idProducto);
+
+    if (!producto) {
+        alert("Selecciona un producto.");
+        return;
+    }
+    if (!Number.isInteger(cantidad) || cantidad < 1) {
+        alert("Ingresa una cantidad válida.");
+        return;
+    }
+    if (cantidad > producto.cantidad) {
+        alert("No hay suficiente stock. Disponible: " + producto.cantidad);
+        return;
+    }
+
+    const cliente = clientes.find(c => c.id === idCliente);
+    const monto = producto.precio * cantidad;
+    const fecha = new Date().toLocaleDateString("es-PE");
+
+    producto.cantidad -= cantidad;
+    movimientos.unshift({
+        id: Date.now(),
+        tipo: "venta",
+        concepto: producto.nombre + " × " + cantidad +
+            (cliente ? " · " + cliente.nombre : ""),
+        productoId: producto.id,
+        cantidad,
+        monto,
+        fecha
+    });
+
+    guardarDatos();
+    cerrarFormularioVenta();
+    actualizarPanel();
+    mostrarProductos();
+    mostrarVentas();
+    alert("Venta registrada. Se actualizaron las existencias.");
+}
+
 /* BOTONES PRINCIPALES */
 
-document.getElementById("btnVenta").addEventListener("click", () => {
-    registrar("venta");
-});
+document.getElementById("btnVenta").addEventListener("click", abrirNuevaVenta);
 
 document.getElementById("btnGasto").addEventListener("click", () => {
     registrar("gasto");
@@ -356,7 +447,11 @@ function mostrarClientes() {
 }
 
 document.getElementById("guardarCliente").addEventListener("click", guardarCliente);
-document.getElementById("nuevaVentaDesdeVentas").addEventListener("click", () => registrar("venta"));
+document.getElementById("productoVenta").addEventListener("change", actualizarTotalVenta);
+document.getElementById("cantidadVenta").addEventListener("input", actualizarTotalVenta);
+document.getElementById("confirmarVenta").addEventListener("click", confirmarVenta);
+document.getElementById("cancelarVenta").addEventListener("click", cerrarFormularioVenta);
+document.getElementById("nuevaVentaDesdeVentas").addEventListener("click", abrirNuevaVenta);
 document.getElementById("gastoDesdeMas").addEventListener("click", () => registrar("gasto"));
 document.getElementById("productosDesdeMas").addEventListener("click", () => cambiarVista("productos"));
 
