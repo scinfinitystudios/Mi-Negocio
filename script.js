@@ -269,14 +269,23 @@ function abrirNuevaVenta() {
     document.getElementById("productoVenta").focus();
 }
 
+const productosVentaPermitidos = ["Agua", "Gaseosa", "Marciano"];
+
+function buscarProductoInventario(nombre) {
+    return productos.find(p =>
+        (p.nombre || "").trim().toLocaleLowerCase("es") === nombre.toLocaleLowerCase("es")
+    );
+}
+
 function cargarOpcionesVenta() {
     const selectorProducto = document.getElementById("productoVenta");
     selectorProducto.innerHTML = '<option value="">Selecciona un producto</option>';
 
-    productos.filter(p => p.cantidad > 0).forEach(producto => {
+    productosVentaPermitidos.forEach(nombre => {
+        const producto = buscarProductoInventario(nombre);
         const opcion = document.createElement("option");
-        opcion.value = String(producto.id);
-        opcion.textContent = producto.nombre + " · Stock: " + producto.cantidad;
+        opcion.value = producto ? String(producto.id) : "pendiente:" + nombre;
+        opcion.textContent = nombre + (producto ? " · Stock: " + producto.cantidad : " · Agregar a inventario");
         selectorProducto.appendChild(opcion);
     });
 
@@ -284,16 +293,21 @@ function cargarOpcionesVenta() {
 }
 
 function esGaseosa(producto) {
-    return (producto?.nombre || "").trim().toLocaleLowerCase("es").includes("gaseosa");
+    return (producto?.nombre || "").trim().toLocaleLowerCase("es") === "gaseosa";
 }
 
 function actualizarPrecioVenta() {
-    const idProducto = Number(document.getElementById("productoVenta").value);
-    const producto = productos.find(p => p.id === idProducto);
+    const valorProducto = document.getElementById("productoVenta").value;
+    const producto = valorProducto.startsWith("pendiente:")
+        ? null
+        : productos.find(p => String(p.id) === valorProducto);
+    const nombreSeleccionado = valorProducto.startsWith("pendiente:")
+        ? valorProducto.slice("pendiente:".length)
+        : (producto?.nombre || "");
     const campoPrecio = document.getElementById("precioVenta");
     const ayuda = document.getElementById("ayudaPrecioVenta");
 
-    if (!producto) {
+    if (!valorProducto) {
         campoPrecio.value = "";
         campoPrecio.readOnly = false;
         campoPrecio.placeholder = "Selecciona un producto";
@@ -301,6 +315,30 @@ function actualizarPrecioVenta() {
         actualizarTotalVenta();
         return;
     }
+
+    if (!producto && nombreSeleccionado.toLocaleLowerCase("es") !== "gaseosa") {
+        campoPrecio.value = "";
+        campoPrecio.readOnly = true;
+        campoPrecio.placeholder = "Registra el producto primero";
+        ayuda.textContent = "Agrega " + nombreSeleccionado + " en Productos con su precio y stock.";
+        actualizarTotalVenta();
+        return;
+    }
+
+    if (nombreSeleccionado.toLocaleLowerCase("es") === "gaseosa") {
+        campoPrecio.readOnly = false;
+        campoPrecio.value = "";
+        campoPrecio.placeholder = "Escribe el precio de esta venta";
+        ayuda.textContent = "Para gaseosa, ingresa el precio manualmente en cada venta.";
+    } else {
+        campoPrecio.readOnly = true;
+        campoPrecio.value = Number(producto.precio).toFixed(2);
+        campoPrecio.placeholder = "Precio registrado";
+        ayuda.textContent = "Precio registrado para " + producto.nombre + ".";
+    }
+
+    actualizarTotalVenta();
+}
 
     if (esGaseosa(producto)) {
         campoPrecio.readOnly = false;
@@ -337,14 +375,21 @@ function cerrarFormularioVenta() {
 }
 
 function confirmarVenta() {
-    const idProducto = Number(document.getElementById("productoVenta").value);
+    const valorProducto = document.getElementById("productoVenta").value;
     const cantidad = Number(document.getElementById("cantidadVenta").value);
     const precioTexto = document.getElementById("precioVenta").value;
     const precio = Number(precioTexto);
-    const producto = productos.find(p => p.id === idProducto);
+    const producto = productos.find(p => String(p.id) === valorProducto);
 
-    if (!producto) {
+    if (!valorProducto) {
         alert("Selecciona un producto.");
+        return;
+    }
+    if (!producto) {
+        const nombre = valorProducto.startsWith("pendiente:")
+            ? valorProducto.slice("pendiente:".length)
+            : "el producto";
+        alert("Primero agrega " + nombre + " en Productos e ingresa su precio y stock.");
         return;
     }
     if (!Number.isInteger(cantidad) || cantidad < 1) {
