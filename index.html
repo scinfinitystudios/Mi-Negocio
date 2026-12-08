@@ -155,6 +155,24 @@
                 <p>Consulta tus ventas registradas.</p>
             </div>
             <button class="boton-principal" id="nuevaVentaDesdeVentas">+ Registrar venta</button>
+            <div id="formularioVenta" class="formulario-producto" hidden>
+                <h3>Nueva venta</h3>
+                <label for="productoVenta">Producto</label>
+                <select id="productoVenta">
+                    <option value="">Selecciona un producto</option>
+                </select>
+                <label for="cantidadVenta">Cantidad</label>
+                <input id="cantidadVenta" type="number" min="1" step="1" value="1">
+                <label for="clienteVenta">Cliente (opcional)</label>
+                <select id="clienteVenta">
+                    <option value="">Venta sin cliente</option>
+                </select>
+                <div class="total-venta">Total: <strong id="totalVenta">S/ 0.00</strong></div>
+                <div class="botones-formulario">
+                    <button id="confirmarVenta" class="boton-principal">Guardar venta</button>
+                    <button id="cancelarVenta" class="boton-secundario">Cancelar</button>
+                </div>
+            </div>
             <div class="lista-productos">
                 <h3>Historial de ventas</h3>
                 <div id="listaVentas"></div>
