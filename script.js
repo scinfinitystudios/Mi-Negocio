@@ -271,20 +271,43 @@ function abrirNuevaVenta() {
 
 function cargarOpcionesVenta() {
     const selectorProducto = document.getElementById("productoVenta");
+    const seleccionAnterior = selectorProducto.value;
+    const nombresPermitidos = ["Agua", "Gaseosa", "Marciano"];
+
     selectorProducto.innerHTML = '<option value="">Selecciona un producto</option>';
 
-    productos.filter(p => p.cantidad > 0).forEach(producto => {
+    nombresPermitidos.forEach(nombre => {
+        const producto = productos.find(p =>
+            (p.nombre || "").trim().toLocaleLowerCase("es") === nombre.toLocaleLowerCase("es")
+        );
         const opcion = document.createElement("option");
-        opcion.value = String(producto.id);
-        opcion.textContent = producto.nombre + " · Stock: " + producto.cantidad;
+
+        if (!producto) {
+            opcion.value = "";
+            opcion.textContent = nombre + " · Regístralo en Productos";
+            opcion.disabled = true;
+        } else {
+            opcion.value = String(producto.id);
+            opcion.textContent = nombre + (producto.cantidad > 0
+                ? " · Stock: " + producto.cantidad
+                : " · Sin existencias");
+            opcion.disabled = producto.cantidad <= 0;
+        }
+
         selectorProducto.appendChild(opcion);
     });
+
+    if ([...selectorProducto.options].some(opcion =>
+        opcion.value === seleccionAnterior && !opcion.disabled
+    )) {
+        selectorProducto.value = seleccionAnterior;
+    }
 
     actualizarPrecioVenta();
 }
 
 function esGaseosa(producto) {
-    return (producto?.nombre || "").trim().toLocaleLowerCase("es").includes("gaseosa");
+    return (producto?.nombre || "").trim().toLocaleLowerCase("es") === "gaseosa";
 }
 
 function actualizarPrecioVenta() {
