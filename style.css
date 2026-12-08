@@ -506,3 +506,9 @@ main {
         box-shadow: 0 0 30px #00000010;
     }
   }
+
+/* VISTAS DE VENTAS, CLIENTES Y MAS */
+#ventasView > .boton-principal { margin-bottom: 24px; }
+#clientesView .formulario-producto { margin-top: 0; }
+#masView .acciones { margin-top: 8px; }
+#masView .vacio { margin-top: 22px; }
