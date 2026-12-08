@@ -152,9 +152,15 @@
         <section id="ventasView" class="vista" hidden>
             <div class="encabezado-vista">
                 <h2>Ventas</h2>
-                <p>Consulta tus ventas registradas.</p>
+                <p>Registra ventas y revisa tus resultados.</p>
+            </div>
+            <div class="inventario-resumen">
+                <div><span>Total vendido</span><h3 id="resumenTotalVentas">S/ 0.00</h3></div>
+                <div><span>Ventas registradas</span><h3 id="resumenCantidadVentas">0</h3></div>
             </div>
             <button class="boton-principal" id="nuevaVentaDesdeVentas">+ Registrar venta</button>
+            <label class="buscador-label" for="buscarVenta">Buscar en ventas</label>
+            <input class="campo-busqueda" id="buscarVenta" type="search" placeholder="Producto o cliente">
             <div id="formularioVenta" class="formulario-producto" hidden>
                 <h3>Nueva venta</h3>
                 <label for="productoVenta">Producto</label>
@@ -203,21 +209,36 @@
         <section id="masView" class="vista" hidden>
             <div class="encabezado-vista">
                 <h2>Más opciones</h2>
-                <p>Accesos rápidos para administrar tu negocio.</p>
+                <p>Controla los gastos y guarda una copia de tus datos.</p>
             </div>
-            <div class="acciones">
-                <button class="accion" id="gastoDesdeMas">
-                    <span class="accion-icono gasto">−</span>
-                    <span>Registrar gasto</span>
-                </button>
-                <button class="accion" id="productosDesdeMas">
-                    <span class="accion-icono producto">▦</span>
-                    <span>Ver inventario</span>
-                </button>
+            <div class="inventario-resumen">
+                <div><span>Gastos registrados</span><h3 id="resumenCantidadGastos">0</h3></div>
+                <div><span>Total de gastos</span><h3 id="resumenTotalGastos">S/ 0.00</h3></div>
+            </div>
+            <button class="boton-principal" id="gastoDesdeMas">+ Registrar gasto</button>
+            <div id="formularioGasto" class="formulario-producto" hidden>
+                <h3>Nuevo gasto</h3>
+                <label for="conceptoGasto">Concepto del gasto</label>
+                <input id="conceptoGasto" type="text" placeholder="Ej. Compra de bolsas">
+                <label for="montoGasto">Monto (S/)</label>
+                <input id="montoGasto" type="number" min="0.01" step="0.01" placeholder="0.00">
+                <div class="botones-formulario">
+                    <button class="boton-principal" id="guardarGasto">Guardar gasto</button>
+                    <button class="boton-secundario" id="cancelarGasto">Cancelar</button>
+                </div>
+            </div>
+            <div class="lista-productos">
+                <h3>Historial de gastos</h3>
+                <div id="listaGastos"></div>
+            </div>
+            <div class="lista-productos">
+                <h3>Copia de seguridad</h3>
+                <p class="texto-ayuda">Descarga tus productos, clientes y movimientos para conservar una copia.</p>
+                <button class="boton-secundario" id="exportarDatos">Descargar copia de seguridad</button>
             </div>
             <div class="vacio">
-                <p>Mi negocio</p>
-                <small>Los datos se guardan en este dispositivo mediante el almacenamiento local del navegador.</small>
+                <p>Datos guardados en este dispositivo</p>
+                <small>La copia de seguridad te permite conservarlos. No se sincronizan automáticamente con otros teléfonos.</small>
             </div>
         </section>
 
