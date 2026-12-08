@@ -271,32 +271,59 @@ function abrirNuevaVenta() {
 
 function cargarOpcionesVenta() {
     const selectorProducto = document.getElementById("productoVenta");
-    const selectorCliente = document.getElementById("clienteVenta");
     selectorProducto.innerHTML = '<option value="">Selecciona un producto</option>';
-    selectorCliente.innerHTML = '<option value="">Venta sin cliente</option>';
 
     productos.filter(p => p.cantidad > 0).forEach(producto => {
         const opcion = document.createElement("option");
         opcion.value = String(producto.id);
-        opcion.textContent = producto.nombre + " · " + formato(producto.precio) +
-            " · Stock: " + producto.cantidad;
+        opcion.textContent = producto.nombre + " · Stock: " + producto.cantidad;
         selectorProducto.appendChild(opcion);
     });
 
-    clientes.forEach(cliente => {
-        const opcion = document.createElement("option");
-        opcion.value = String(cliente.id);
-        opcion.textContent = cliente.nombre;
-        selectorCliente.appendChild(opcion);
-    });
+    actualizarPrecioVenta();
+}
+
+function esGaseosa(producto) {
+    return (producto?.nombre || "").trim().toLocaleLowerCase("es").includes("gaseosa");
+}
+
+function actualizarPrecioVenta() {
+    const idProducto = Number(document.getElementById("productoVenta").value);
+    const producto = productos.find(p => p.id === idProducto);
+    const campoPrecio = document.getElementById("precioVenta");
+    const ayuda = document.getElementById("ayudaPrecioVenta");
+
+    if (!producto) {
+        campoPrecio.value = "";
+        campoPrecio.readOnly = false;
+        campoPrecio.placeholder = "Selecciona un producto";
+        ayuda.textContent = "El precio registrado se cargará automáticamente.";
+        actualizarTotalVenta();
+        return;
+    }
+
+    if (esGaseosa(producto)) {
+        campoPrecio.readOnly = false;
+        campoPrecio.value = "";
+        campoPrecio.placeholder = "Escribe el precio de esta venta";
+        ayuda.textContent = "Para gaseosa, ingresa el precio manualmente en cada venta.";
+    } else {
+        campoPrecio.readOnly = true;
+        campoPrecio.value = Number(producto.precio).toFixed(2);
+        campoPrecio.placeholder = "Precio registrado";
+        ayuda.textContent = "Precio registrado para " + producto.nombre + ".";
+    }
+
+    actualizarTotalVenta();
 }
 
 function actualizarTotalVenta() {
-    const idProducto = Number(document.getElementById("productoVenta").value);
     const cantidad = Number(document.getElementById("cantidadVenta").value);
-    const producto = productos.find(p => p.id === idProducto);
-    const total = producto && Number.isInteger(cantidad) && cantidad > 0
-        ? producto.precio * cantidad : 0;
+    const precioTexto = document.getElementById("precioVenta").value;
+    const precio = Number(precioTexto);
+    const total = precioTexto !== "" && Number.isFinite(precio) &&
+        Number.isInteger(cantidad) && cantidad > 0 && precio > 0
+        ? precio * cantidad : 0;
     document.getElementById("totalVenta").textContent = formato(total);
 }
 
@@ -304,14 +331,16 @@ function cerrarFormularioVenta() {
     document.getElementById("formularioVenta").hidden = true;
     document.getElementById("productoVenta").value = "";
     document.getElementById("cantidadVenta").value = "1";
-    document.getElementById("clienteVenta").value = "";
-    actualizarTotalVenta();
+    document.getElementById("precioVenta").value = "";
+    document.getElementById("precioVenta").readOnly = false;
+    actualizarPrecioVenta();
 }
 
 function confirmarVenta() {
     const idProducto = Number(document.getElementById("productoVenta").value);
     const cantidad = Number(document.getElementById("cantidadVenta").value);
-    const idCliente = Number(document.getElementById("clienteVenta").value);
+    const precioTexto = document.getElementById("precioVenta").value;
+    const precio = Number(precioTexto);
     const producto = productos.find(p => p.id === idProducto);
 
     if (!producto) {
@@ -326,20 +355,24 @@ function confirmarVenta() {
         alert("No hay suficiente stock. Disponible: " + producto.cantidad);
         return;
     }
+    if (precioTexto === "" || !Number.isFinite(precio) || precio <= 0) {
+        alert(esGaseosa(producto)
+            ? "Ingresa el precio de esta gaseosa."
+            : "El producto no tiene un precio registrado válido.");
+        return;
+    }
 
-    const cliente = clientes.find(c => c.id === idCliente);
-    const monto = producto.precio * cantidad;
+    const monto = precio * cantidad;
     const fecha = new Date().toLocaleDateString("es-PE");
 
     producto.cantidad -= cantidad;
     movimientos.unshift({
         id: Date.now(),
         tipo: "venta",
-        concepto: producto.nombre + " × " + cantidad +
-            (cliente ? " · " + cliente.nombre : ""),
+        concepto: producto.nombre + " × " + cantidad,
         productoId: producto.id,
-        clienteId: cliente ? cliente.id : null,
         cantidad,
+        precioUnitario: precio,
         monto,
         fecha
     });
@@ -480,8 +513,9 @@ document.getElementById("buscarVenta").addEventListener("input", mostrarVentas);
 document.getElementById("guardarGasto").addEventListener("click", guardarGasto);
 document.getElementById("cancelarGasto").addEventListener("click", cerrarFormularioGasto);
 document.getElementById("exportarDatos").addEventListener("click", exportarDatos);
-document.getElementById("productoVenta").addEventListener("change", actualizarTotalVenta);
+document.getElementById("productoVenta").addEventListener("change", actualizarPrecioVenta);
 document.getElementById("cantidadVenta").addEventListener("input", actualizarTotalVenta);
+document.getElementById("precioVenta").addEventListener("input", actualizarTotalVenta);
 document.getElementById("confirmarVenta").addEventListener("click", confirmarVenta);
 document.getElementById("cancelarVenta").addEventListener("click", cerrarFormularioVenta);
 document.getElementById("nuevaVentaDesdeVentas").addEventListener("click", abrirNuevaVenta);
