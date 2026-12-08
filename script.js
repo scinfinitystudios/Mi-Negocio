@@ -520,7 +520,10 @@ document.getElementById("confirmarVenta").addEventListener("click", confirmarVen
 document.getElementById("cancelarVenta").addEventListener("click", cerrarFormularioVenta);
 document.getElementById("nuevaVentaDesdeVentas").addEventListener("click", abrirNuevaVenta);
 document.getElementById("gastoDesdeMas").addEventListener("click", abrirFormularioGasto);
-document.getElementById("productosDesdeMas").addEventListener("click", () => cambiarVista("productos"));
+const botonProductosDesdeMas = document.getElementById("productosDesdeMas");
+if (botonProductosDesdeMas) {
+    botonProductosDesdeMas.addEventListener("click", () => cambiarVista("productos"));
+}
 
 
 /* GASTOS Y HERRAMIENTAS */
