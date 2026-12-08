@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10251f">
+    <title>Mi negocio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="app">
+
+    <header class="topbar">
+        <div>
+            <span class="saludo">BIENVENIDO</span>
+            <h1>Mi negocio <span>⌄</span></h1>
+        </div>
+        <button class="perfil">M</button>
+    </header>
+
+    <main>
+
+        <!-- INICIO -->
+        <section id="inicioView" class="vista">
+
+            <section class="balance">
+                <div class="balance-top">
+                    <span>VENTAS DE HOY</span>
+                    <span class="estado">● En actividad</span>
+                </div>
+                <h2 id="ventas">S/ 0.00</h2>
+                <div class="balance-footer">
+                    <span>Resumen de tu negocio</span>
+                    <span>Hoy</span>
+                </div>
+            </section>
+
+            <section class="indicadores">
+                <div class="indicador">
+                    <span class="icono verde">↗</span>
+                    <p>Ganancias</p>
+                    <h3 id="ganancias">S/ 0.00</h3>
+                </div>
+
+                <div class="indicador">
+                    <span class="icono rojo">↘</span>
+                    <p>Gastos</p>
+                    <h3 id="gastos">S/ 0.00</h3>
+                </div>
+            </section>
+
+            <section class="seccion">
+                <div class="titulo-seccion">
+                    <h2>Acciones rápidas</h2>
+                </div>
+
+                <div class="acciones">
+                    <button class="accion" id="btnVenta">
+                        <span class="accion-icono venta">＋</span>
+                        <span>Nueva venta</span>
+                    </button>
+
+                    <button class="accion" id="btnProducto">
+                        <span class="accion-icono producto">▦</span>
+                        <span>Productos</span>
+                    </button>
+
+                    <button class="accion" id="btnGasto">
+                        <span class="accion-icono gasto">−</span>
+                        <span>Nuevo gasto</span>
+                    </button>
+
+                    <button class="accion" id="btnCliente">
+                        <span class="accion-icono cliente">♙</span>
+                        <span>Clientes</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="seccion movimientos">
+                <div class="titulo-seccion">
+                    <h2>Movimientos recientes</h2>
+                </div>
+                <div id="listaMovimientos"></div>
+            </section>
+
+        </section>
+
+        <!-- PRODUCTOS E INVENTARIO -->
+        <section id="productosView" class="vista" hidden>
+
+            <div class="encabezado-vista">
+                <h2>Mis productos</h2>
+                <p>Administra tu inventario y existencias.</p>
+            </div>
+
+            <div class="inventario-resumen">
+                <div>
+                    <span>Total de productos</span>
+                    <h3 id="totalProductos">0</h3>
+                </div>
+                <div>
+                    <span>Stock bajo</span>
+                    <h3 id="stockBajo">0</h3>
+                </div>
+            </div>
+
+            <button class="boton-principal" id="abrirFormulario">
+                + Agregar producto
+            </button>
+
+            <div id="formularioProducto" class="formulario-producto" hidden>
+                <h3>Nuevo producto</h3>
+
+                <label for="nombreProducto">Nombre del producto</label>
+                <input id="nombreProducto" type="text"
+                    placeholder="Ej. Arroz">
+
+                <label for="costoProducto">Precio de compra (S/)</label>
+                <input id="costoProducto" type="number"
+                    min="0" step="0.01" placeholder="0.00">
+
+                <label for="precioProducto">Precio de venta (S/)</label>
+                <input id="precioProducto" type="number"
+                    min="0" step="0.01" placeholder="0.00">
+
+                <label for="cantidadProducto">Cantidad disponible</label>
+                <input id="cantidadProducto" type="number"
+                    min="0" step="1" placeholder="0">
+
+                <div class="botones-formulario">
+                    <button id="guardarProducto" class="boton-principal">
+                        Guardar producto
+                    </button>
+                    <button id="cancelarProducto" class="boton-secundario">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+
+            <div class="lista-productos">
+                <h3>Inventario</h3>
+                <div id="listaProductos"></div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- NAVEGACIÓN -->
+    <nav class="menu-inferior">
+        <button class="nav-item activo" data-seccion="inicio">
+            <span>⌂</span>
+            <small>Inicio</small>
+        </button>
+
+        <button class="nav-item" data-seccion="ventas">
+            <span>▤</span>
+            <small>Ventas</small>
+        </button>
+
+        <button class="nav-item" data-seccion="productos">
+            <span>▦</span>
+            <small>Productos</small>
+        </button>
+
+        <button class="nav-item" data-seccion="clientes">
+            <span>♙</span>
+            <small>Clientes</small>
+        </button>
+
+        <button class="nav-item" data-seccion="mas">
+            <span>☰</span>
+            <small>Más</small>
+        </button>
+    </nav>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
