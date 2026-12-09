@@ -534,15 +534,29 @@ function guardarCliente() {
 function cargarOpcionesClientes() {
     const selector = document.getElementById("clienteVenta");
     if (!selector) return;
+
+    // Leer los datos más recientes guardados en este navegador.
+    try {
+        const clientesGuardados = JSON.parse(localStorage.getItem("clientes") || "[]");
+        if (Array.isArray(clientesGuardados)) clientes = clientesGuardados;
+    } catch (error) {
+        console.error("No se pudieron leer los clientes guardados:", error);
+    }
+
     const seleccionado = selector.value;
     selector.innerHTML = '<option value="">Venta sin cliente</option>';
+
     clientes.forEach(cliente => {
+        if (!cliente || cliente.id == null || !cliente.nombre) return;
         const opcion = document.createElement("option");
         opcion.value = String(cliente.id);
         opcion.textContent = cliente.nombre;
         selector.appendChild(opcion);
     });
-    if ([...selector.options].some(o => o.value === seleccionado)) selector.value = seleccionado;
+
+    if ([...selector.options].some(o => o.value === seleccionado)) {
+        selector.value = seleccionado;
+    }
 }
 function mostrarClientes() {
     const lista = document.getElementById("listaClientes");
