@@ -132,6 +132,44 @@ function guardarProducto() {
     mostrarProductos();
     alert("Producto agregado correctamente.");
 }
+function editarProducto(producto) {
+    const nuevoNombre = prompt("Nombre del producto:", producto.nombre);
+    if (nuevoNombre === null) return;
+    if (!nuevoNombre.trim()) {
+        alert("El nombre no puede estar vacío.");
+        return;
+    }
+
+    const nuevoCostoTexto = prompt("Compra total del lote (S/):", producto.costo);
+    if (nuevoCostoTexto === null) return;
+    const nuevoPrecioTexto = prompt("Precio de venta por unidad (S/):", producto.precio);
+    if (nuevoPrecioTexto === null) return;
+    const nuevoStockTexto = prompt("Existencias actuales:", producto.cantidad);
+    if (nuevoStockTexto === null) return;
+
+    const nuevoCosto = Number(nuevoCostoTexto);
+    const nuevoPrecio = Number(nuevoPrecioTexto);
+    const nuevoStock = Number(nuevoStockTexto);
+    if (
+        nuevoCostoTexto.trim() === "" || nuevoPrecioTexto.trim() === "" ||
+        nuevoStockTexto.trim() === "" || !Number.isFinite(nuevoCosto) ||
+        !Number.isFinite(nuevoPrecio) || !Number.isInteger(nuevoStock) ||
+        nuevoCosto < 0 || nuevoPrecio <= 0 || nuevoStock < 0
+    ) {
+        alert("Revisa los importes y las existencias ingresadas.");
+        return;
+    }
+
+    producto.nombre = nuevoNombre.trim();
+    producto.costo = nuevoCosto;
+    producto.precio = nuevoPrecio;
+    producto.cantidad = nuevoStock;
+    guardarDatos();
+    mostrarProductos();
+    cargarOpcionesVenta();
+    alert("Producto actualizado correctamente.");
+}
+
 function obtenerCostoUnitario(producto) {
     if (Number.isFinite(Number(producto.costoUnitario)) && producto.costoUnitario !== undefined) {
         return Number(producto.costoUnitario);
@@ -188,6 +226,12 @@ function mostrarProductos() {
         } else {
             stock.textContent = "Stock disponible";
         }
+        const accionesProducto = document.createElement("div");
+        accionesProducto.className = "acciones-cliente";
+        const editar = document.createElement("button");
+        editar.className = "boton-secundario";
+        editar.textContent = "Editar";
+        editar.addEventListener("click", () => editarProducto(producto));
         const eliminar = document.createElement("button");
         eliminar.className = "boton-eliminar";
         eliminar.textContent = "Eliminar producto";
@@ -196,8 +240,10 @@ function mostrarProductos() {
             productos = productos.filter(p => p.id !== producto.id);
             guardarDatos();
             mostrarProductos();
+            cargarOpcionesVenta();
         });
-        tarjeta.append(cabecera, detalles, ganancia, stock, eliminar);
+        accionesProducto.append(editar, eliminar);
+        tarjeta.append(cabecera, detalles, ganancia, stock, accionesProducto);
         lista.appendChild(tarjeta);
     });
 }
