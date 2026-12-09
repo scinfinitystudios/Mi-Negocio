@@ -34,35 +34,24 @@ function actualizarPanel() {
 
 function registrar(tipo) {
     const nombre = tipo === "venta" ? "Venta" : "Gasto";
-
     const concepto = prompt("Concepto de " + nombre.toLowerCase() + ":");
-
     if (!concepto || !concepto.trim()) return;
-
     const monto = Number(prompt("Ingresa el monto en soles:"));
-
     if (!Number.isFinite(monto) || monto <= 0) {
         alert("Ingresa un monto válido.");
         return;
     }
-
     movimientos.unshift({
-        id: Date.now(),
-        tipo,
-        concepto: concepto.trim(),
-        monto,
+        id: Date.now(), tipo, concepto: concepto.trim(), monto,
         fecha: new Date().toLocaleDateString("es-PE")
     });
-
     guardarDatos();
     actualizarPanel();
-
     alert(nombre + " registrada correctamente.");
 }
 
 function mostrarMovimientos() {
     const lista = document.getElementById("listaMovimientos");
-
     if (movimientos.length === 0) {
         lista.innerHTML = `
             <div class="vacio">
@@ -72,51 +61,30 @@ function mostrarMovimientos() {
             </div>`;
         return;
     }
-
     lista.innerHTML = "";
-
     movimientos.slice(0, 10).forEach(m => {
         const elemento = document.createElement("div");
         elemento.className = "movimiento";
-
         const titulo = document.createElement("strong");
         titulo.textContent = m.concepto;
-
         const fecha = document.createElement("small");
         fecha.textContent = m.fecha;
-
         const monto = document.createElement("b");
-        monto.textContent =
-            (m.tipo === "venta" ? "+" : "-") + formato(m.monto);
-
-        monto.style.color =
-            m.tipo === "venta" ? "#16a36a" : "#e16c5c";
-
+        monto.textContent = (m.tipo === "venta" ? "+" : "-") + formato(m.monto);
+        monto.style.color = m.tipo === "venta" ? "#16a36a" : "#e16c5c";
         elemento.append(titulo, fecha, monto);
         lista.appendChild(elemento);
     });
 }
 
 /* NAVEGACION */
-
 function cambiarVista(nombre) {
-    document.querySelectorAll(".vista").forEach(vista => {
-        vista.hidden = true;
-    });
-
+    document.querySelectorAll(".vista").forEach(vista => { vista.hidden = true; });
     const destino = document.getElementById(nombre + "View");
-
-    if (destino) {
-        destino.hidden = false;
-    }
-
+    if (destino) destino.hidden = false;
     document.querySelectorAll(".nav-item").forEach(boton => {
-        boton.classList.toggle(
-            "activo",
-            boton.dataset.seccion === nombre
-        );
+        boton.classList.toggle("activo", boton.dataset.seccion === nombre);
     });
-
     if (nombre === "productos") mostrarProductos();
     if (nombre === "ventas") mostrarVentas();
     if (nombre === "clientes") mostrarClientes();
@@ -124,73 +92,59 @@ function cambiarVista(nombre) {
 }
 
 /* PRODUCTOS */
-
 function abrirFormulario() {
     document.getElementById("formularioProducto").hidden = false;
     document.getElementById("nombreProducto").focus();
 }
-
 function cerrarFormulario() {
     document.getElementById("formularioProducto").hidden = true;
-
     document.getElementById("nombreProducto").value = "";
     document.getElementById("costoProducto").value = "";
     document.getElementById("precioProducto").value = "";
     document.getElementById("cantidadProducto").value = "";
 }
-
 function guardarProducto() {
     const nombre = document.getElementById("nombreProducto").value.trim();
     const costo = Number(document.getElementById("costoProducto").value);
     const precio = Number(document.getElementById("precioProducto").value);
     const cantidad = Number(document.getElementById("cantidadProducto").value);
-
     if (!nombre) {
         alert("Escribe el nombre del producto.");
         return;
     }
-
     if (
         document.getElementById("costoProducto").value === "" ||
         document.getElementById("precioProducto").value === "" ||
         document.getElementById("cantidadProducto").value === "" ||
-        !Number.isFinite(costo) ||
-        !Number.isFinite(precio) ||
-        !Number.isInteger(cantidad) ||
-        costo < 0 ||
-        precio <= 0 ||
-        cantidad < 0
+        !Number.isFinite(costo) || !Number.isFinite(precio) ||
+        !Number.isInteger(cantidad) || costo < 0 || precio <= 0 || cantidad < 0
     ) {
         alert("Revisa los precios y la cantidad ingresada.");
         return;
     }
-
     productos.push({
-        id: Date.now(),
-        nombre,
-        costo,
-        precio,
-        cantidad
+        id: Date.now(), nombre, costo, precio, cantidad,
+        cantidadInicial: cantidad,
+        costoUnitario: cantidad > 0 ? costo / cantidad : 0
     });
-
     guardarDatos();
     cerrarFormulario();
     mostrarProductos();
-
     alert("Producto agregado correctamente.");
 }
-
+function obtenerCostoUnitario(producto) {
+    if (Number.isFinite(Number(producto.costoUnitario)) && producto.costoUnitario !== undefined) {
+        return Number(producto.costoUnitario);
+    }
+    const cantidadBase = Number(producto.cantidadInicial ?? producto.cantidad);
+    return cantidadBase > 0 ? Number(producto.costo) / cantidadBase : 0;
+}
 function mostrarProductos() {
     const lista = document.getElementById("listaProductos");
-
-    document.getElementById("totalProductos").textContent =
-        productos.length;
-
+    document.getElementById("totalProductos").textContent = productos.length;
     document.getElementById("stockBajo").textContent =
         productos.filter(p => p.cantidad <= 5).length;
-
     lista.innerHTML = "";
-
     if (productos.length === 0) {
         lista.innerHTML = `
             <div class="vacio">
@@ -200,74 +154,51 @@ function mostrarProductos() {
             </div>`;
         return;
     }
-
     productos.forEach(producto => {
         const tarjeta = document.createElement("div");
         tarjeta.className = "producto-card";
-
         const cabecera = document.createElement("div");
         cabecera.className = "producto-cabecera";
-
         const nombre = document.createElement("span");
         nombre.className = "producto-nombre";
         nombre.textContent = producto.nombre;
-
         const precio = document.createElement("span");
         precio.className = "producto-precio";
-        precio.textContent = formato(producto.precio);
-
+        precio.textContent = formato(Number(producto.precio));
         cabecera.append(nombre, precio);
-
         const detalles = document.createElement("div");
         detalles.className = "producto-detalles";
-        detalles.textContent =
-            "Compra: " + formato(producto.costo) +
+        detalles.textContent = "Compra del lote: " + formato(Number(producto.costo)) +
             " · Existencias: " + producto.cantidad;
-
-        const gananciaUnidad = Number(producto.precio) - Number(producto.costo);
+        const gananciaUnidad = Number(producto.precio) - obtenerCostoUnitario(producto);
         const gananciaStock = gananciaUnidad * Number(producto.cantidad);
         const ganancia = document.createElement("div");
         ganancia.className = "producto-detalles";
-        ganancia.textContent =
-            "Ganancia por unidad: " + formato(gananciaUnidad) +
+        ganancia.textContent = "Ganancia por unidad: " + formato(gananciaUnidad) +
             " · Ganancia potencial del stock: " + formato(gananciaStock);
-
         const stock = document.createElement("span");
         stock.className = "stock-etiqueta";
-
         if (producto.cantidad <= 5) {
             stock.classList.add("stock-alerta");
-            stock.textContent = producto.cantidad === 0
-                ? "Sin existencias"
-                : "Stock bajo";
+            stock.textContent = producto.cantidad === 0 ? "Sin existencias" : "Stock bajo";
         } else {
             stock.textContent = "Stock disponible";
         }
-
         const eliminar = document.createElement("button");
         eliminar.className = "boton-eliminar";
         eliminar.textContent = "Eliminar producto";
-
         eliminar.addEventListener("click", () => {
-            const confirmar = confirm(
-                "¿Quieres eliminar " + producto.nombre + "?"
-            );
-
-            if (!confirmar) return;
-
+            if (!confirm("¿Quieres eliminar " + producto.nombre + "?")) return;
             productos = productos.filter(p => p.id !== producto.id);
-
             guardarDatos();
             mostrarProductos();
         });
-
         tarjeta.append(cabecera, detalles, ganancia, stock, eliminar);
         lista.appendChild(tarjeta);
     });
 }
 
 /* REGISTRO DE VENTAS CON INVENTARIO */
-
 function abrirNuevaVenta() {
     cambiarVista("ventas");
     const formulario = document.getElementById("formularioVenta");
@@ -276,20 +207,16 @@ function abrirNuevaVenta() {
     actualizarTotalVenta();
     document.getElementById("productoVenta").focus();
 }
-
 function cargarOpcionesVenta() {
     const selectorProducto = document.getElementById("productoVenta");
     const seleccionAnterior = selectorProducto.value;
     const nombresPermitidos = ["Agua", "Gaseosa", "Marciano"];
-
     selectorProducto.innerHTML = '<option value="">Selecciona un producto</option>';
-
     nombresPermitidos.forEach(nombre => {
         const producto = productos.find(p =>
             (p.nombre || "").trim().toLocaleLowerCase("es") === nombre.toLocaleLowerCase("es")
         );
         const opcion = document.createElement("option");
-
         if (!producto) {
             opcion.value = "";
             opcion.textContent = nombre + " · Regístralo en Productos";
@@ -297,33 +224,24 @@ function cargarOpcionesVenta() {
         } else {
             opcion.value = String(producto.id);
             opcion.textContent = nombre + (producto.cantidad > 0
-                ? " · Stock: " + producto.cantidad
-                : " · Sin existencias");
+                ? " · Stock: " + producto.cantidad : " · Sin existencias");
             opcion.disabled = producto.cantidad <= 0;
         }
-
         selectorProducto.appendChild(opcion);
     });
-
     if ([...selectorProducto.options].some(opcion =>
         opcion.value === seleccionAnterior && !opcion.disabled
-    )) {
-        selectorProducto.value = seleccionAnterior;
-    }
-
+    )) selectorProducto.value = seleccionAnterior;
     actualizarPrecioVenta();
 }
-
 function esGaseosa(producto) {
     return (producto?.nombre || "").trim().toLocaleLowerCase("es") === "gaseosa";
 }
-
 function actualizarPrecioVenta() {
     const idProducto = Number(document.getElementById("productoVenta").value);
     const producto = productos.find(p => p.id === idProducto);
     const campoPrecio = document.getElementById("precioVenta");
     const ayuda = document.getElementById("ayudaPrecioVenta");
-
     if (!producto) {
         campoPrecio.value = "";
         campoPrecio.readOnly = false;
@@ -332,7 +250,6 @@ function actualizarPrecioVenta() {
         actualizarTotalVenta();
         return;
     }
-
     if (esGaseosa(producto)) {
         campoPrecio.readOnly = false;
         campoPrecio.value = "";
@@ -344,20 +261,16 @@ function actualizarPrecioVenta() {
         campoPrecio.placeholder = "Precio registrado";
         ayuda.textContent = "Precio registrado para " + producto.nombre + ".";
     }
-
     actualizarTotalVenta();
 }
-
 function actualizarTotalVenta() {
     const cantidad = Number(document.getElementById("cantidadVenta").value);
     const precioTexto = document.getElementById("precioVenta").value;
     const precio = Number(precioTexto);
     const total = precioTexto !== "" && Number.isFinite(precio) &&
-        Number.isInteger(cantidad) && cantidad > 0 && precio > 0
-        ? precio * cantidad : 0;
+        Number.isInteger(cantidad) && cantidad > 0 && precio > 0 ? precio * cantidad : 0;
     document.getElementById("totalVenta").textContent = formato(total);
 }
-
 function cerrarFormularioVenta() {
     document.getElementById("formularioVenta").hidden = true;
     document.getElementById("productoVenta").value = "";
@@ -366,48 +279,32 @@ function cerrarFormularioVenta() {
     document.getElementById("precioVenta").readOnly = false;
     actualizarPrecioVenta();
 }
-
 function confirmarVenta() {
     const idProducto = Number(document.getElementById("productoVenta").value);
     const cantidad = Number(document.getElementById("cantidadVenta").value);
     const precioTexto = document.getElementById("precioVenta").value;
     const precio = Number(precioTexto);
     const producto = productos.find(p => p.id === idProducto);
-
-    if (!producto) {
-        alert("Selecciona un producto.");
-        return;
-    }
+    if (!producto) { alert("Selecciona un producto."); return; }
     if (!Number.isInteger(cantidad) || cantidad < 1) {
-        alert("Ingresa una cantidad válida.");
-        return;
+        alert("Ingresa una cantidad válida."); return;
     }
     if (cantidad > producto.cantidad) {
-        alert("No hay suficiente stock. Disponible: " + producto.cantidad);
-        return;
+        alert("No hay suficiente stock. Disponible: " + producto.cantidad); return;
     }
     if (precioTexto === "" || !Number.isFinite(precio) || precio <= 0) {
-        alert(esGaseosa(producto)
-            ? "Ingresa el precio de esta gaseosa."
-            : "El producto no tiene un precio registrado válido.");
+        alert(esGaseosa(producto) ? "Ingresa el precio de esta gaseosa." :
+            "El producto no tiene un precio registrado válido.");
         return;
     }
-
     const monto = precio * cantidad;
     const fecha = new Date().toLocaleDateString("es-PE");
-
     producto.cantidad -= cantidad;
     movimientos.unshift({
-        id: Date.now(),
-        tipo: "venta",
+        id: Date.now(), tipo: "venta",
         concepto: producto.nombre + " × " + cantidad,
-        productoId: producto.id,
-        cantidad,
-        precioUnitario: precio,
-        monto,
-        fecha
+        productoId: producto.id, cantidad, precioUnitario: precio, monto, fecha
     });
-
     guardarDatos();
     cerrarFormularioVenta();
     actualizarPanel();
@@ -417,27 +314,13 @@ function confirmarVenta() {
 }
 
 /* BOTONES PRINCIPALES */
-
 document.getElementById("btnVenta").addEventListener("click", abrirNuevaVenta);
-
 document.getElementById("btnGasto").addEventListener("click", abrirFormularioGasto);
-
-document.getElementById("btnProducto").addEventListener("click", () => {
-    cambiarVista("productos");
-});
-
-document.getElementById("btnCliente").addEventListener("click", () => {
-    cambiarVista("clientes");
-});
-
+document.getElementById("btnProducto").addEventListener("click", () => cambiarVista("productos"));
+document.getElementById("btnCliente").addEventListener("click", () => cambiarVista("clientes"));
 document.getElementById("abrirFormulario").addEventListener("click", abrirFormulario);
-
 document.getElementById("guardarProducto").addEventListener("click", guardarProducto);
-
 document.getElementById("cancelarProducto").addEventListener("click", cerrarFormulario);
-
-/* MENU INFERIOR */
-
 document.querySelectorAll(".nav-item").forEach(boton => {
     boton.addEventListener("click", () => cambiarVista(boton.dataset.seccion));
 });
@@ -473,10 +356,7 @@ function mostrarVentas() {
 function guardarCliente() {
     const nombre = document.getElementById("nombreCliente").value.trim();
     const telefono = document.getElementById("telefonoCliente").value.trim();
-    if (!nombre) {
-        alert("Escribe el nombre del cliente.");
-        return;
-    }
+    if (!nombre) { alert("Escribe el nombre del cliente."); return; }
     clientes.push({ id: Date.now(), nombre, telefono });
     guardarDatos();
     document.getElementById("nombreCliente").value = "";
@@ -484,7 +364,6 @@ function guardarCliente() {
     mostrarClientes();
     alert("Cliente guardado correctamente.");
 }
-
 function mostrarClientes() {
     const lista = document.getElementById("listaClientes");
     lista.innerHTML = "";
@@ -538,7 +417,6 @@ function mostrarClientes() {
         lista.appendChild(tarjeta);
     });
 }
-
 document.getElementById("guardarCliente").addEventListener("click", guardarCliente);
 document.getElementById("buscarVenta").addEventListener("input", mostrarVentas);
 document.getElementById("guardarGasto").addEventListener("click", guardarGasto);
@@ -555,7 +433,6 @@ const botonProductosDesdeMas = document.getElementById("productosDesdeMas");
 if (botonProductosDesdeMas) {
     botonProductosDesdeMas.addEventListener("click", () => cambiarVista("productos"));
 }
-
 
 /* GASTOS Y HERRAMIENTAS */
 function abrirFormularioGasto() {
@@ -612,10 +489,7 @@ function mostrarGastos() {
     });
 }
 function exportarDatos() {
-    const copia = {
-        fechaExportacion: new Date().toISOString(),
-        productos, clientes, movimientos
-    };
+    const copia = { fechaExportacion: new Date().toISOString(), productos, clientes, movimientos };
     const archivo = new Blob([JSON.stringify(copia, null, 2)], {type:"application/json"});
     const url = URL.createObjectURL(archivo);
     const enlace = document.createElement("a");
@@ -628,7 +502,6 @@ function exportarDatos() {
 }
 
 /* INICIAR APLICACION */
-
 actualizarPanel();
 mostrarProductos();
 cambiarVista("inicio");
