@@ -167,6 +167,10 @@
                 <select id="productoVenta">
                     <option value="">Selecciona un producto</option>
                 </select>
+                <label for="clienteVenta">Cliente (opcional)</label>
+                <select id="clienteVenta">
+                    <option value="">Venta sin cliente</option>
+                </select>
                 <label for="cantidadVenta">Cantidad</label>
                 <input id="cantidadVenta" type="number" min="1" step="1" value="1">
                 <label for="precioVenta">Precio por unidad (S/)</label>
@@ -204,8 +208,18 @@
                 <input id="nombreCliente" type="text" placeholder="Nombre del cliente">
                 <label for="telefonoCliente">Teléfono (opcional)</label>
                 <input id="telefonoCliente" type="tel" placeholder="Número de teléfono">
+                <label for="direccionCliente">Dirección o zona (opcional)</label>
+                <input id="direccionCliente" type="text" placeholder="Ej. Trujillo centro">
+                <label for="notasCliente">Notas (opcional)</label>
+                <textarea id="notasCliente" rows="3" placeholder="Preferencias u otra información"></textarea>
                 <button class="boton-principal" id="guardarCliente" style="margin-top:18px">Guardar cliente</button>
             </div>
+            <div class="inventario-resumen">
+                <div><span>Total de clientes</span><h3 id="totalClientes">0</h3></div>
+                <div><span>Clientes con compras</span><h3 id="clientesConCompras">0</h3></div>
+            </div>
+            <label class="buscador-label" for="buscarCliente">Buscar cliente</label>
+            <input class="campo-busqueda" id="buscarCliente" type="search" placeholder="Nombre o teléfono">
             <div class="lista-productos">
                 <h3>Mis clientes</h3>
                 <div id="listaClientes"></div>
