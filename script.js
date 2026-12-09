@@ -132,42 +132,83 @@ function guardarProducto() {
     mostrarProductos();
     alert("Producto agregado correctamente.");
 }
-function editarProducto(producto) {
-    const nuevoNombre = prompt("Nombre del producto:", producto.nombre);
-    if (nuevoNombre === null) return;
-    if (!nuevoNombre.trim()) {
-        alert("El nombre no puede estar vacío.");
+function editarProducto(producto, tarjeta) {
+    const editorExistente = tarjeta.querySelector(".editor-producto");
+    if (editorExistente) {
+        editorExistente.remove();
         return;
     }
 
-    const nuevoCostoTexto = prompt("Compra total del lote (S/):", producto.costo);
-    if (nuevoCostoTexto === null) return;
-    const nuevoPrecioTexto = prompt("Precio de venta por unidad (S/):", producto.precio);
-    if (nuevoPrecioTexto === null) return;
-    const nuevoStockTexto = prompt("Existencias actuales:", producto.cantidad);
-    if (nuevoStockTexto === null) return;
+    const formulario = document.createElement("form");
+    formulario.className = "formulario-producto editor-producto";
 
-    const nuevoCosto = Number(nuevoCostoTexto);
-    const nuevoPrecio = Number(nuevoPrecioTexto);
-    const nuevoStock = Number(nuevoStockTexto);
-    if (
-        nuevoCostoTexto.trim() === "" || nuevoPrecioTexto.trim() === "" ||
-        nuevoStockTexto.trim() === "" || !Number.isFinite(nuevoCosto) ||
-        !Number.isFinite(nuevoPrecio) || !Number.isInteger(nuevoStock) ||
-        nuevoCosto < 0 || nuevoPrecio <= 0 || nuevoStock < 0
-    ) {
-        alert("Revisa los importes y las existencias ingresadas.");
-        return;
-    }
+    const titulo = document.createElement("h3");
+    titulo.textContent = "Editar producto";
+    formulario.appendChild(titulo);
 
-    producto.nombre = nuevoNombre.trim();
-    producto.costo = nuevoCosto;
-    producto.precio = nuevoPrecio;
-    producto.cantidad = nuevoStock;
-    guardarDatos();
-    mostrarProductos();
-    cargarOpcionesVenta();
-    alert("Producto actualizado correctamente.");
+    const campos = [
+        { clave: "nombre", etiqueta: "Nombre del producto", tipo: "text", valor: producto.nombre },
+        { clave: "costo", etiqueta: "Compra total del lote (S/)", tipo: "number", valor: producto.costo, minimo: "0", paso: "0.01" },
+        { clave: "precio", etiqueta: "Precio de venta por unidad (S/)", tipo: "number", valor: producto.precio, minimo: "0.01", paso: "0.01" },
+        { clave: "cantidad", etiqueta: "Existencias actuales", tipo: "number", valor: producto.cantidad, minimo: "0", paso: "1" }
+    ];
+    const entradas = {};
+
+    campos.forEach(campo => {
+        const etiqueta = document.createElement("label");
+        etiqueta.textContent = campo.etiqueta;
+        const entrada = document.createElement("input");
+        entrada.type = campo.tipo;
+        entrada.value = campo.valor ?? "";
+        entrada.required = true;
+        if (campo.minimo !== undefined) entrada.min = campo.minimo;
+        if (campo.paso !== undefined) entrada.step = campo.paso;
+        entradas[campo.clave] = entrada;
+        formulario.append(etiqueta, entrada);
+    });
+
+    const botones = document.createElement("div");
+    botones.className = "botones-formulario";
+    const guardar = document.createElement("button");
+    guardar.type = "submit";
+    guardar.className = "boton-principal";
+    guardar.textContent = "Guardar cambios";
+    const cancelar = document.createElement("button");
+    cancelar.type = "button";
+    cancelar.className = "boton-secundario";
+    cancelar.textContent = "Cancelar";
+    cancelar.addEventListener("click", () => formulario.remove());
+    botones.append(guardar, cancelar);
+    formulario.appendChild(botones);
+
+    formulario.addEventListener("submit", evento => {
+        evento.preventDefault();
+        const nuevoNombre = entradas.nombre.value.trim();
+        const nuevoCosto = Number(entradas.costo.value);
+        const nuevoPrecio = Number(entradas.precio.value);
+        const nuevoStock = Number(entradas.cantidad.value);
+
+        if (!nuevoNombre || entradas.costo.value.trim() === "" ||
+            entradas.precio.value.trim() === "" || entradas.cantidad.value.trim() === "" ||
+            !Number.isFinite(nuevoCosto) || !Number.isFinite(nuevoPrecio) ||
+            !Number.isInteger(nuevoStock) || nuevoCosto < 0 ||
+            nuevoPrecio <= 0 || nuevoStock < 0) {
+            alert("Revisa los datos. El precio debe ser mayor que cero y las existencias un número entero no negativo.");
+            return;
+        }
+
+        producto.nombre = nuevoNombre;
+        producto.costo = nuevoCosto;
+        producto.precio = nuevoPrecio;
+        producto.cantidad = nuevoStock;
+        guardarDatos();
+        mostrarProductos();
+        cargarOpcionesVenta();
+        alert("Producto actualizado correctamente.");
+    });
+
+    tarjeta.appendChild(formulario);
+    formulario.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function obtenerCostoUnitario(producto) {
@@ -231,7 +272,7 @@ function mostrarProductos() {
         const editar = document.createElement("button");
         editar.className = "boton-secundario";
         editar.textContent = "Editar";
-        editar.addEventListener("click", () => editarProducto(producto));
+        editar.addEventListener("click", () => editarProducto(producto, tarjeta));
         const eliminar = document.createElement("button");
         eliminar.className = "boton-eliminar";
         eliminar.textContent = "Eliminar producto";
