@@ -543,11 +543,22 @@ function cargarOpcionesClientes() {
         console.error("No se pudieron leer los clientes guardados:", error);
     }
 
+    // Compatibilidad con clientes antiguos que no tenían identificador.
+    let datosActualizados = false;
+    clientes.forEach((cliente, indice) => {
+        if (!cliente || typeof cliente !== "object") return;
+        if (cliente.id == null || cliente.id === "") {
+            cliente.id = Date.now() + indice;
+            datosActualizados = true;
+        }
+    });
+    if (datosActualizados) guardarDatos();
+
     const seleccionado = selector.value;
     selector.innerHTML = '<option value="">Venta sin cliente</option>';
 
     clientes.forEach(cliente => {
-        if (!cliente || cliente.id == null || !cliente.nombre) return;
+        if (!cliente || !cliente.nombre) return;
         const opcion = document.createElement("option");
         opcion.value = String(cliente.id);
         opcion.textContent = cliente.nombre;
