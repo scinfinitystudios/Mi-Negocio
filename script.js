@@ -305,6 +305,7 @@ function abrirNuevaVenta() {
     const formulario = document.getElementById("formularioVenta");
     formulario.hidden = false;
     cargarOpcionesVenta();
+    cargarOpcionesClientes();
     actualizarTotalVenta();
     document.getElementById("productoVenta").focus();
 }
@@ -373,6 +374,7 @@ function actualizarTotalVenta() {
 function cerrarFormularioVenta() {
     document.getElementById("formularioVenta").hidden = true;
     document.getElementById("productoVenta").value = "";
+    document.getElementById("clienteVenta").value = "";
     document.getElementById("cantidadVenta").value = "1";
     document.getElementById("precioVenta").value = "";
     document.getElementById("precioVenta").readOnly = false;
@@ -396,6 +398,8 @@ function confirmarVenta() {
         return;
     }
     const monto = precio * cantidad;
+    const clienteIdTexto = document.getElementById("clienteVenta").value;
+    const clienteSeleccionado = clienteIdTexto ? clientes.find(c => c.id === Number(clienteIdTexto)) : null;
     const ahora = new Date();
     const fecha = ahora.toLocaleDateString("es-PE");
     const ventaId = Date.now();
@@ -406,6 +410,8 @@ function confirmarVenta() {
         productoId: producto.id, productoNombre: producto.nombre,
         cantidad, precioUnitario: precio,
         costoUnitarioVenta: obtenerCostoUnitario(producto),
+        clienteId: clienteSeleccionado ? clienteSeleccionado.id : null,
+        clienteNombre: clienteSeleccionado ? clienteSeleccionado.nombre : "",
         monto, fecha, fechaHora: ahora.toISOString()
     });
     guardarDatos();
@@ -413,6 +419,7 @@ function confirmarVenta() {
     actualizarPanel();
     mostrarProductos();
     mostrarVentas();
+    mostrarClientes();
     alert("Venta registrada. Se actualizaron las existencias.");
 }
 
@@ -514,51 +521,116 @@ function cerrarComprobante() {
 function guardarCliente() {
     const nombre = document.getElementById("nombreCliente").value.trim();
     const telefono = document.getElementById("telefonoCliente").value.trim();
+    const direccion = document.getElementById("direccionCliente").value.trim();
+    const notas = document.getElementById("notasCliente").value.trim();
     if (!nombre) { alert("Escribe el nombre del cliente."); return; }
-    clientes.push({ id: Date.now(), nombre, telefono });
+    clientes.push({ id: Date.now(), nombre, telefono, direccion, notas, fechaRegistro: new Date().toISOString() });
     guardarDatos();
-    document.getElementById("nombreCliente").value = "";
-    document.getElementById("telefonoCliente").value = "";
+    ["nombreCliente","telefonoCliente","direccionCliente","notasCliente"].forEach(id => document.getElementById(id).value = "");
     mostrarClientes();
+    cargarOpcionesClientes();
     alert("Cliente guardado correctamente.");
+}
+function cargarOpcionesClientes() {
+    const selector = document.getElementById("clienteVenta");
+    if (!selector) return;
+    const seleccionado = selector.value;
+    selector.innerHTML = '<option value="">Venta sin cliente</option>';
+    clientes.forEach(cliente => {
+        const opcion = document.createElement("option");
+        opcion.value = String(cliente.id);
+        opcion.textContent = cliente.nombre;
+        selector.appendChild(opcion);
+    });
+    if ([...selector.options].some(o => o.value === seleccionado)) selector.value = seleccionado;
 }
 function mostrarClientes() {
     const lista = document.getElementById("listaClientes");
+    const busqueda = (document.getElementById("buscarCliente")?.value || "").trim().toLocaleLowerCase("es");
+    const filtrados = clientes.filter(c => (c.nombre || "").toLocaleLowerCase("es").includes(busqueda) || (c.telefono || "").includes(busqueda));
+    const conCompras = clientes.filter(c => movimientos.some(m => m.tipo === "venta" && m.clienteId === c.id)).length;
+    document.getElementById("totalClientes").textContent = clientes.length;
+    document.getElementById("clientesConCompras").textContent = conCompras;
     lista.innerHTML = "";
-    if (clientes.length === 0) {
-        lista.innerHTML = '<div class="vacio"><p>Aún no tienes clientes.</p><small>Agrega tu primer cliente usando el formulario.</small></div>';
+    if (!filtrados.length) {
+        lista.innerHTML = '<div class="vacio"><p>' + (clientes.length ? 'No se encontraron clientes.' : 'Aún no tienes clientes.') + '</p><small>' + (clientes.length ? 'Prueba con otro nombre o teléfono.' : 'Agrega tu primer cliente usando el formulario.') + '</small></div>';
         return;
     }
-    clientes.forEach(cliente => {
+    filtrados.forEach(cliente => {
         const tarjeta = document.createElement("div");
-        tarjeta.className = "producto-card";
+        tarjeta.className = "producto-card cliente-card";
         const nombre = document.createElement("div");
         nombre.className = "producto-nombre";
         nombre.textContent = cliente.nombre;
-        const telefono = document.createElement("div");
-        telefono.className = "producto-detalles";
-        telefono.textContent = cliente.telefono ? "Teléfono: " + cliente.telefono : "Sin teléfono registrado";
+        const datos = document.createElement("div");
+        datos.className = "producto-detalles";
+        datos.textContent = [cliente.telefono ? "Teléfono: " + cliente.telefono : "Sin teléfono", cliente.direccion ? "Zona: " + cliente.direccion : ""].filter(Boolean).join(" · ");
         const compras = movimientos.filter(m => m.tipo === "venta" && m.clienteId === cliente.id);
-        const totalCompras = compras.reduce((suma, venta) => suma + Number(venta.monto || 0), 0);
+        const total = compras.reduce((s,v) => s + Number(v.monto || 0), 0);
+        const ultima = compras.slice().sort((a,b) => new Date(b.fechaHora || b.id || 0) - new Date(a.fechaHora || a.id || 0))[0];
+        const promedio = compras.length ? total / compras.length : 0;
         const resumen = document.createElement("div");
         resumen.className = "producto-detalles";
-        resumen.textContent = "Compras registradas: " + compras.length + " · Total: " + formato(totalCompras);
-        const accionesCliente = document.createElement("div");
-        accionesCliente.className = "acciones-cliente";
+        resumen.textContent = "Compras: " + compras.length + " · Total: " + formato(total) + " · Promedio: " + formato(promedio) + (ultima ? " · Última: " + ultima.fecha : "");
+        tarjeta.append(nombre, datos, resumen);
+        if (cliente.notas) {
+            const nota = document.createElement("p");
+            nota.className = "texto-ayuda cliente-notas";
+            nota.textContent = "Notas: " + cliente.notas;
+            tarjeta.appendChild(nota);
+        }
+        const acciones = document.createElement("div");
+        acciones.className = "acciones-cliente";
+        if (cliente.telefono) {
+            const limpio = cliente.telefono.replace(/[^0-9+]/g, "");
+            const llamar = document.createElement("a");
+            llamar.className = "boton-secundario enlace-cliente";
+            llamar.href = "tel:" + limpio;
+            llamar.textContent = "Llamar";
+            const whatsapp = document.createElement("a");
+            whatsapp.className = "boton-secundario enlace-cliente";
+            whatsapp.href = "https://wa.me/" + limpio.replace(/\D/g, "");
+            whatsapp.target = "_blank";
+            whatsapp.rel = "noopener";
+            whatsapp.textContent = "WhatsApp";
+            acciones.append(llamar, whatsapp);
+        }
+        const historial = document.createElement("button");
+        historial.className = "boton-secundario";
+        historial.textContent = "Ver historial";
+        historial.addEventListener("click", () => {
+            const existente = tarjeta.querySelector(".historial-cliente");
+            if (existente) { existente.remove(); historial.textContent = "Ver historial"; return; }
+            const panel = document.createElement("div");
+            panel.className = "historial-cliente";
+            if (!compras.length) {
+                panel.textContent = "Este cliente todavía no tiene compras registradas.";
+            } else {
+                compras.slice().sort((a,b) => new Date(b.fechaHora || b.id || 0) - new Date(a.fechaHora || a.id || 0)).forEach(v => {
+                    const fila = document.createElement("div");
+                    fila.className = "historial-cliente-fila";
+                    fila.textContent = (v.productoNombre || v.concepto || "Venta") + " · " + (v.cantidad || 1) + " ud. · " + v.fecha + " · " + formato(Number(v.monto || 0));
+                    panel.appendChild(fila);
+                });
+            }
+            tarjeta.appendChild(panel);
+            historial.textContent = "Ocultar historial";
+        });
         const editar = document.createElement("button");
         editar.className = "boton-secundario";
-        editar.textContent = "Editar datos";
+        editar.textContent = "Editar";
         editar.addEventListener("click", () => {
             const nuevoNombre = prompt("Nombre del cliente:", cliente.nombre);
             if (nuevoNombre === null) return;
             if (!nuevoNombre.trim()) { alert("El nombre no puede estar vacío."); return; }
             const nuevoTelefono = prompt("Teléfono:", cliente.telefono || "");
             if (nuevoTelefono === null) return;
-            cliente.nombre = nuevoNombre.trim();
-            cliente.telefono = nuevoTelefono.trim();
-            guardarDatos();
-            mostrarClientes();
-            cargarOpcionesVenta();
+            const nuevaDireccion = prompt("Dirección o zona:", cliente.direccion || "");
+            if (nuevaDireccion === null) return;
+            const nuevasNotas = prompt("Notas:", cliente.notas || "");
+            if (nuevasNotas === null) return;
+            Object.assign(cliente, {nombre:nuevoNombre.trim(), telefono:nuevoTelefono.trim(), direccion:nuevaDireccion.trim(), notas:nuevasNotas.trim()});
+            guardarDatos(); mostrarClientes(); cargarOpcionesClientes();
         });
         const eliminar = document.createElement("button");
         eliminar.className = "boton-eliminar";
@@ -566,16 +638,15 @@ function mostrarClientes() {
         eliminar.addEventListener("click", () => {
             if (!confirm("¿Quieres eliminar a " + cliente.nombre + "? Sus ventas históricas se conservarán.")) return;
             clientes = clientes.filter(c => c.id !== cliente.id);
-            guardarDatos();
-            mostrarClientes();
-            cargarOpcionesVenta();
+            guardarDatos(); mostrarClientes(); cargarOpcionesClientes();
         });
-        accionesCliente.append(editar, eliminar);
-        tarjeta.append(nombre, telefono, resumen, accionesCliente);
+        acciones.append(historial, editar, eliminar);
+        tarjeta.appendChild(acciones);
         lista.appendChild(tarjeta);
     });
 }
 document.getElementById("guardarCliente").addEventListener("click", guardarCliente);
+document.getElementById("buscarCliente").addEventListener("input", mostrarClientes);
 document.getElementById("buscarVenta").addEventListener("input", mostrarVentas);
 document.getElementById("cerrarComprobante").addEventListener("click", cerrarComprobante);
 document.getElementById("imprimirComprobante").addEventListener("click", () => window.print());
@@ -854,4 +925,5 @@ function exportarDatos() {
 /* INICIAR APLICACION */
 actualizarPanel();
 mostrarProductos();
+cargarOpcionesClientes();
 cambiarVista("inicio");
