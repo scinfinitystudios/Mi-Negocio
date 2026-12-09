@@ -214,7 +214,7 @@ function abrirNuevaVenta() {
 function cargarOpcionesVenta() {
     const selectorProducto = document.getElementById("productoVenta");
     const seleccionAnterior = selectorProducto.value;
-    const nombresPermitidos = ["Agua", "Coca-Cola", "Marciano"];
+    const nombresPermitidos = ["Agua", "Marciano", "Coca-Cola", "Inka Kola", "Concordia", "Guaraná", "Sporade", "Cifrut", "Volt"];
     selectorProducto.innerHTML = '<option value="">Selecciona un producto</option>';
     nombresPermitidos.forEach(nombre => {
         const producto = productos.find(p =>
@@ -238,9 +238,6 @@ function cargarOpcionesVenta() {
     )) selectorProducto.value = seleccionAnterior;
     actualizarPrecioVenta();
 }
-function esCocaCola(producto) {
-    return (producto?.nombre || "").trim().toLocaleLowerCase("es") === "coca-cola";
-}
 function actualizarPrecioVenta() {
     const idProducto = Number(document.getElementById("productoVenta").value);
     const producto = productos.find(p => p.id === idProducto);
@@ -254,17 +251,10 @@ function actualizarPrecioVenta() {
         actualizarTotalVenta();
         return;
     }
-    if (esCocaCola(producto)) {
-        campoPrecio.readOnly = false;
-        campoPrecio.value = "";
-        campoPrecio.placeholder = "Escribe el precio de esta venta";
-        ayuda.textContent = "Para Coca-Cola, ingresa el precio manualmente en cada venta.";
-    } else {
-        campoPrecio.readOnly = true;
-        campoPrecio.value = Number(producto.precio).toFixed(2);
-        campoPrecio.placeholder = "Precio registrado";
-        ayuda.textContent = "Precio registrado para " + producto.nombre + ".";
-    }
+    campoPrecio.readOnly = true;
+    campoPrecio.value = Number(producto.precio).toFixed(2);
+    campoPrecio.placeholder = "Precio registrado";
+    ayuda.textContent = "Precio registrado para " + producto.nombre + ".";
     actualizarTotalVenta();
 }
 function actualizarTotalVenta() {
@@ -297,8 +287,7 @@ function confirmarVenta() {
         alert("No hay suficiente stock. Disponible: " + producto.cantidad); return;
     }
     if (precioTexto === "" || !Number.isFinite(precio) || precio <= 0) {
-        alert(esCocaCola(producto) ? "Ingresa el precio de esta Coca-Cola." :
-            "El producto no tiene un precio registrado válido.");
+        alert("El producto no tiene un precio registrado válido.");
         return;
     }
     const monto = precio * cantidad;
