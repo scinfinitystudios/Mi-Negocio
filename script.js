@@ -680,7 +680,11 @@ function mostrarGraficoReporte(resumen, inicio, fin) {
     const contenedor = document.getElementById("graficoReporte");
     const titulo = document.getElementById("tituloGraficoReporte");
     contenedor.innerHTML = "";
-    const dias = Math.max(1, Math.round((fin - inicio) / 86400000));
+    const limiteGrafico = new Date();
+    limiteGrafico.setHours(0,0,0,0);
+    limiteGrafico.setDate(limiteGrafico.getDate() + 1);
+    const finGrafico = fin < limiteGrafico ? fin : limiteGrafico;
+    const dias = Math.max(1, Math.round((finGrafico - inicio) / 86400000));
     const paso = dias <= 1 ? 1 : dias <= 7 ? 1 : Math.ceil(dias / 10);
     const barras = [];
     for (let i = 0; i < dias; i += paso) {
