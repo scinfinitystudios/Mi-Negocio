@@ -245,6 +245,25 @@
                 </div>
                 <p id="reporteDetalle" class="texto-ayuda">Incluye las operaciones del período seleccionado.</p>
                 <p id="reporteAviso" class="reporte-aviso" hidden>Algunas ventas antiguas no guardan el costo unitario de ese momento. Su costo se estima con el costo actual registrado del producto.</p>
+                <div class="reporte-comparacion">
+                    <div><span>Resultado del período anterior</span><strong id="reporteAnterior">S/ 0.00</strong></div>
+                    <div><span>Variación</span><strong id="reporteVariacion">—</strong></div>
+                </div>
+                <section class="reporte-bloque">
+                    <h3>Actividad del período</h3>
+                    <p class="texto-ayuda" id="tituloGraficoReporte">Ventas y gastos por día</p>
+                    <div id="graficoReporte" class="grafico-reporte" role="img" aria-label="Gráfico de ventas y gastos"></div>
+                    <div class="leyenda-reporte"><span><i class="leyenda-ventas"></i>Ventas</span><span><i class="leyenda-gastos"></i>Gastos</span></div>
+                </section>
+                <section class="reporte-bloque">
+                    <h3>Productos más vendidos</h3>
+                    <div id="productosTopReporte" class="reporte-lista"></div>
+                </section>
+                <section class="reporte-bloque">
+                    <h3>En qué gastaste</h3>
+                    <div id="gastosDetalleReporte" class="reporte-lista"></div>
+                </section>
+                <button type="button" class="boton-secundario boton-exportar-reporte" id="imprimirReporte">Imprimir / Guardar reporte PDF</button>
             </section>
             <button class="boton-principal" id="gastoDesdeMas">+ Registrar gasto</button>
             <div id="formularioGasto" class="formulario-producto" hidden>
