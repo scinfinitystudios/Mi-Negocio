@@ -201,6 +201,8 @@ function editarProducto(producto, tarjeta) {
         producto.costo = nuevoCosto;
         producto.precio = nuevoPrecio;
         producto.cantidad = nuevoStock;
+        const cantidadBase = Number(producto.cantidadInicial ?? nuevoStock);
+        producto.costoUnitario = cantidadBase > 0 ? nuevoCosto / cantidadBase : 0;
         guardarDatos();
         mostrarProductos();
         cargarOpcionesVenta();
@@ -570,6 +572,7 @@ document.getElementById("buscarVenta").addEventListener("input", mostrarVentas);
 document.getElementById("cerrarComprobante").addEventListener("click", cerrarComprobante);
 document.getElementById("imprimirComprobante").addEventListener("click", () => window.print());
 document.getElementById("periodoReporte").addEventListener("change", actualizarReporteGanancias);
+document.getElementById("imprimirReporte").addEventListener("click", imprimirReporteGanancias);
 document.getElementById("guardarGasto").addEventListener("click", guardarGasto);
 document.getElementById("cancelarGasto").addEventListener("click", cerrarFormularioGasto);
 document.getElementById("exportarDatos").addEventListener("click", exportarDatos);
@@ -627,53 +630,177 @@ function fechaMovimiento(movimiento) {
     return Number.isNaN(fecha.getTime()) ? null : fecha;
 }
 
-function actualizarReporteGanancias() {
-    const periodo = document.getElementById("periodoReporte").value;
-    const hoy = new Date();
-    const inicio = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-    if (periodo === "semana") {
-        const diaSemana = (inicio.getDay() + 6) % 7;
-        inicio.setDate(inicio.getDate() - diaSemana);
-    } else if (periodo === "mes") {
-        inicio.setDate(1);
+function obtenerRangoReporte(periodo, referencia = new Date()) {
+    const dia = new Date(referencia.getFullYear(), referencia.getMonth(), referencia.getDate());
+    let inicio;
+    let fin;
+    if (periodo === "dia") {
+        inicio = dia;
+        fin = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + 1);
+    } else if (periodo === "semana") {
+        const desplazamiento = (dia.getDay() + 6) % 7;
+        inicio = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() - desplazamiento);
+        fin = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + 7);
+    } else {
+        inicio = new Date(dia.getFullYear(), dia.getMonth(), 1);
+        fin = new Date(dia.getFullYear(), dia.getMonth() + 1, 1);
     }
-    const fin = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
-    const delPeriodo = movimientos.filter(m => {
+    return { inicio, fin };
+}
+
+function obtenerResumenPeriodo(inicio, fin) {
+    const operaciones = movimientos.filter(m => {
         const fecha = fechaMovimiento(m);
         return fecha && fecha >= inicio && fecha < fin;
     });
-    const ventas = delPeriodo.filter(m => m.tipo === "venta");
-    const gastos = delPeriodo.filter(m => m.tipo === "gasto");
+    const ventas = operaciones.filter(m => m.tipo === "venta");
+    const gastos = operaciones.filter(m => m.tipo === "gasto");
     const totalVentas = ventas.reduce((s, v) => s + Number(v.monto || 0), 0);
     const totalGastos = gastos.reduce((s, g) => s + Number(g.monto || 0), 0);
     let costoMercaderia = 0;
     let ventasEstimadas = false;
-
     ventas.forEach(venta => {
         const cantidad = Number(venta.cantidad || 1);
         let costoUnitario = venta.costoUnitarioVenta;
-        if (!Number.isFinite(Number(costoUnitario)) || costoUnitario === undefined) {
+        if (costoUnitario === undefined || costoUnitario === null || !Number.isFinite(Number(costoUnitario))) {
             const producto = productos.find(p => p.id === venta.productoId);
             costoUnitario = producto ? obtenerCostoUnitario(producto) : 0;
             ventasEstimadas = true;
         }
         costoMercaderia += Number(costoUnitario || 0) * cantidad;
     });
-
     const gananciaBruta = totalVentas - costoMercaderia;
-    const gananciaNeta = gananciaBruta - totalGastos;
-    document.getElementById("reporteVentas").textContent = formato(totalVentas);
-    document.getElementById("reporteCosto").textContent = formato(costoMercaderia);
-    document.getElementById("reporteBruta").textContent = formato(gananciaBruta);
-    document.getElementById("reporteGastos").textContent = formato(totalGastos);
-    const neta = document.getElementById("reporteNeta");
-    neta.textContent = formato(gananciaNeta);
-    neta.style.color = gananciaNeta >= 0 ? "var(--green)" : "#d65e4e";
-    document.getElementById("reporteDetalle").textContent =
-        ventas.length + " ventas y " + gastos.length + " gastos en el período seleccionado.";
-    document.getElementById("reporteAviso").hidden = !ventasEstimadas;
+    return {
+        operaciones, ventas, gastos, totalVentas, totalGastos, costoMercaderia,
+        gananciaBruta, gananciaNeta: gananciaBruta - totalGastos, ventasEstimadas
+    };
 }
 
+function mostrarGraficoReporte(resumen, inicio, fin) {
+    const contenedor = document.getElementById("graficoReporte");
+    const titulo = document.getElementById("tituloGraficoReporte");
+    contenedor.innerHTML = "";
+    const dias = Math.max(1, Math.round((fin - inicio) / 86400000));
+    const paso = dias <= 1 ? 1 : dias <= 7 ? 1 : Math.ceil(dias / 10);
+    const barras = [];
+    for (let i = 0; i < dias; i += paso) {
+        const desde = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i);
+        const hasta = new Date(inicio.getFullYear(), inicio.getMonth(), Math.min(i + paso, dias) + inicio.getDate());
+        const delDia = resumen.operaciones.filter(m => {
+            const fecha = fechaMovimiento(m);
+            return fecha && fecha >= desde && fecha < hasta;
+        });
+        barras.push({
+            etiqueta: desde.toLocaleDateString("es-PE", {day:"2-digit", month:"short"}),
+            ventas: delDia.filter(m => m.tipo === "venta").reduce((s,m) => s + Number(m.monto || 0),0),
+            gastos: delDia.filter(m => m.tipo === "gasto").reduce((s,m) => s + Number(m.monto || 0),0)
+        });
+    }
+    titulo.textContent = dias === 1 ? "Actividad de hoy" : "Ventas y gastos por día";
+    const maximo = Math.max(1, ...barras.flatMap(b => [b.ventas,b.gastos]));
+    barras.forEach(dato => {
+        const grupo = document.createElement("div");
+        grupo.className = "grafico-columna";
+        const columnas = document.createElement("div");
+        columnas.className = "grafico-barras";
+        [["ventas",dato.ventas],["gastos",dato.gastos]].forEach(([tipo,valor]) => {
+            const barra = document.createElement("span");
+            barra.className = "barra-" + tipo;
+            barra.style.height = Math.max(valor > 0 ? 4 : 0, (valor / maximo) * 100) + "%";
+            barra.title = (tipo === "ventas" ? "Ventas: " : "Gastos: ") + formato(valor);
+            columnas.appendChild(barra);
+        });
+        const etiqueta = document.createElement("small");
+        etiqueta.textContent = dato.etiqueta;
+        grupo.append(columnas,etiqueta);
+        contenedor.appendChild(grupo);
+    });
+}
+
+function mostrarListaReporte(contenedorId, elementos, vacio, tipo) {
+    const contenedor = document.getElementById(contenedorId);
+    contenedor.innerHTML = "";
+    if (!elementos.length) {
+        const mensaje = document.createElement("p");
+        mensaje.className = "texto-ayuda";
+        mensaje.textContent = vacio;
+        contenedor.appendChild(mensaje);
+        return;
+    }
+    elementos.forEach((dato, indice) => {
+        const fila = document.createElement("div");
+        fila.className = "reporte-fila";
+        const nombre = document.createElement("span");
+        nombre.textContent = (tipo === "producto" ? (indice + 1) + ". " : "") + dato.nombre;
+        const valor = document.createElement("strong");
+        valor.textContent = tipo === "producto"
+            ? dato.cantidad + " un. · " + formato(dato.total)
+            : formato(dato.total);
+        fila.append(nombre,valor);
+        contenedor.appendChild(fila);
+    });
+}
+
+function actualizarReporteGanancias() {
+    const periodo = document.getElementById("periodoReporte").value;
+    const hoy = new Date();
+    const rango = obtenerRangoReporte(periodo, hoy);
+    const resumen = obtenerResumenPeriodo(rango.inicio, rango.fin);
+    const duracion = rango.fin.getTime() - rango.inicio.getTime();
+    const anterior = obtenerResumenPeriodo(
+        new Date(rango.inicio.getTime() - duracion),
+        rango.inicio
+    );
+
+    document.getElementById("reporteVentas").textContent = formato(resumen.totalVentas);
+    document.getElementById("reporteCosto").textContent = formato(resumen.costoMercaderia);
+    document.getElementById("reporteBruta").textContent = formato(resumen.gananciaBruta);
+    document.getElementById("reporteGastos").textContent = formato(resumen.totalGastos);
+    const neta = document.getElementById("reporteNeta");
+    neta.textContent = formato(resumen.gananciaNeta);
+    neta.style.color = resumen.gananciaNeta >= 0 ? "var(--green)" : "#d65e4e";
+    document.getElementById("reporteDetalle").textContent =
+        resumen.ventas.length + " ventas y " + resumen.gastos.length + " gastos en el período seleccionado.";
+    document.getElementById("reporteAviso").hidden = !resumen.ventasEstimadas;
+
+    document.getElementById("reporteAnterior").textContent = formato(anterior.gananciaNeta);
+    const variacion = document.getElementById("reporteVariacion");
+    const diferencia = resumen.gananciaNeta - anterior.gananciaNeta;
+    const porcentaje = anterior.gananciaNeta !== 0
+        ? (diferencia / Math.abs(anterior.gananciaNeta)) * 100 : null;
+    variacion.textContent = (diferencia > 0 ? "+" : "") + formato(diferencia) +
+        (porcentaje === null ? " vs. período anterior" : " (" + (porcentaje > 0 ? "+" : "") + porcentaje.toFixed(1) + "%)");
+    variacion.classList.toggle("variacion-positiva", diferencia >= 0);
+    variacion.classList.toggle("variacion-negativa", diferencia < 0);
+
+    mostrarGraficoReporte(resumen, rango.inicio, rango.fin);
+
+    const porProducto = new Map();
+    resumen.ventas.forEach(venta => {
+        const nombre = venta.productoNombre || venta.concepto || "Producto";
+        const actual = porProducto.get(nombre) || {nombre, cantidad:0, total:0};
+        actual.cantidad += Number(venta.cantidad || 1);
+        actual.total += Number(venta.monto || 0);
+        porProducto.set(nombre, actual);
+    });
+    const topProductos = [...porProducto.values()]
+        .sort((a,b) => b.cantidad - a.cantidad || b.total - a.total).slice(0,5);
+    mostrarListaReporte("productosTopReporte", topProductos, "Todavía no hay ventas de productos en este período.", "producto");
+
+    const porGasto = new Map();
+    resumen.gastos.forEach(gasto => {
+        const nombre = (gasto.concepto || "Otros").trim() || "Otros";
+        porGasto.set(nombre, (porGasto.get(nombre) || 0) + Number(gasto.monto || 0));
+    });
+    const topGastos = [...porGasto.entries()]
+        .map(([nombre,total]) => ({nombre,total}))
+        .sort((a,b) => b.total - a.total);
+    mostrarListaReporte("gastosDetalleReporte", topGastos, "No hay gastos registrados en este período.", "gasto");
+}
+
+function imprimirReporteGanancias() {
+    window.print();
+}
 function mostrarGastos() {
     const lista = document.getElementById("listaGastos");
     const gastos = movimientos.filter(m => m.tipo === "gasto");
