@@ -211,14 +211,22 @@ function abrirNuevaVenta() {
     actualizarTotalVenta();
     document.getElementById("productoVenta").focus();
 }
+function normalizarNombreProducto(nombre) {
+    return (nombre || "").trim().toLocaleLowerCase("es")
+        .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+        .replace(/[^a-z0-9]/g, "");
+}
 function cargarOpcionesVenta() {
     const selectorProducto = document.getElementById("productoVenta");
     const seleccionAnterior = selectorProducto.value;
-    const nombresPermitidos = ["Agua", "Marciano", "Coca-Cola", "Inka Kola", "Concordia", "Guaraná", "Sporade", "Cifrut", "Volt"];
+    const nombresPermitidos = [
+        "Agua", "Marciano", "Maltin Power", "Coca Cola", "Inca Kola",
+        "Concordia", "Guaraná", "Sporade", "Cifrut", "Volt"
+    ];
     selectorProducto.innerHTML = '<option value="">Selecciona un producto</option>';
     nombresPermitidos.forEach(nombre => {
         const producto = productos.find(p =>
-            (p.nombre || "").trim().toLocaleLowerCase("es") === nombre.toLocaleLowerCase("es")
+            normalizarNombreProducto(p.nombre) === normalizarNombreProducto(nombre)
         );
         const opcion = document.createElement("option");
         if (!producto) {
