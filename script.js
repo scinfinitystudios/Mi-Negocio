@@ -170,12 +170,18 @@ function mostrarProductos() {
         detalles.className = "producto-detalles";
         detalles.textContent = "Compra del lote: " + formato(Number(producto.costo)) +
             " · Existencias: " + producto.cantidad;
-        const gananciaUnidad = Number(producto.precio);
-        const gananciaStock = gananciaUnidad * Number(producto.cantidad);
+        const cantidadLote = Number(producto.cantidadInicial ?? producto.cantidad);
+        const costoUnitario = cantidadLote > 0
+            ? Number(producto.costo) / cantidadLote
+            : 0;
+        const gananciaUnidad = Number(producto.precio) - costoUnitario;
+        const gananciaTotal = Number(producto.precio) * cantidadLote - Number(producto.costo);
+        const resultadoVenta = Number(producto.precio) * cantidadLote;
         const ganancia = document.createElement("div");
         ganancia.className = "producto-detalles";
         ganancia.textContent = "Ganancia por unidad: " + formato(gananciaUnidad) +
-            " · Resultado de las unidades: " + formato(gananciaStock);
+            " · Ganancia total del lote: " + formato(gananciaTotal) +
+            " · Resultado de venta de " + cantidadLote + " unidades: " + formato(resultadoVenta);
         const stock = document.createElement("span");
         stock.className = "stock-etiqueta";
         if (producto.cantidad <= 5) {
