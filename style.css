@@ -621,3 +621,81 @@ input::placeholder {
     color: #9aa69f;
     opacity: 1;
 }
+
+
+/* COMPROBANTES DE VENTA */
+.comprobante-panel {
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 20px;
+    box-shadow: 0 3px 12px #00000008;
+}
+.comprobante-acciones {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.comprobante-acciones h3 { font-size: 16px; }
+.comprobante-acciones .boton-secundario { width: auto; padding: 9px 13px; }
+.comprobante-documento {
+    border: 1px dashed #cbd8d0;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 14px;
+    background: #fff;
+}
+.comprobante-encabezado { text-align: center; margin-bottom: 18px; }
+.comprobante-encabezado h2 { color: var(--primary); font-size: 20px; }
+.comprobante-encabezado p, .comprobante-numero, .comprobante-documento > p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+.comprobante-linea {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 0;
+    margin-top: 14px;
+    border-top: 1px solid #edf0ee;
+    border-bottom: 1px solid #edf0ee;
+    font-size: 13px;
+}
+.comprobante-linea span { color: var(--muted); text-align: right; }
+.comprobante-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    font-weight: bold;
+}
+.comprobante-total strong { color: var(--green); font-size: 20px; }
+.comprobante-nota { text-align: center; margin-top: 22px; font-size: 12px; color: var(--muted); }
+.boton-ver-comprobante {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px;
+    font-size: 12px;
+}
+@media print {
+    body * { visibility: hidden !important; }
+    #comprobanteVenta, #comprobanteVenta * { visibility: visible !important; }
+    #comprobanteVenta {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        border: none;
+    }
+    #comprobanteVenta .comprobante-acciones,
+    #comprobanteVenta > button { display: none !important; }
+    .comprobante-documento { border: none; }
+}
