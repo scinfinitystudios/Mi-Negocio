@@ -386,12 +386,16 @@ function confirmarVenta() {
         return;
     }
     const monto = precio * cantidad;
-    const fecha = new Date().toLocaleDateString("es-PE");
+    const ahora = new Date();
+    const fecha = ahora.toLocaleDateString("es-PE");
+    const ventaId = Date.now();
     producto.cantidad -= cantidad;
     movimientos.unshift({
-        id: Date.now(), tipo: "venta",
+        id: ventaId, tipo: "venta",
         concepto: producto.nombre + " × " + cantidad,
-        productoId: producto.id, cantidad, precioUnitario: precio, monto, fecha
+        productoId: producto.id, productoNombre: producto.nombre,
+        cantidad, precioUnitario: precio, monto, fecha,
+        fechaHora: ahora.toISOString()
     });
     guardarDatos();
     cerrarFormularioVenta();
@@ -436,9 +440,64 @@ function mostrarVentas() {
         const monto = document.createElement("b");
         monto.textContent = "+" + formato(Number(v.monto || 0));
         monto.style.color = "#16a36a";
-        item.append(titulo, fecha, monto);
+        const ver = document.createElement("button");
+        ver.type = "button";
+        ver.className = "boton-secundario boton-ver-comprobante";
+        ver.textContent = "Ver comprobante";
+        ver.addEventListener("click", () => mostrarComprobante(v));
+        item.append(titulo, fecha, monto, ver);
         lista.appendChild(item);
     });
+}
+
+function mostrarComprobante(venta) {
+    const panel = document.getElementById("comprobanteVenta");
+    const contenido = document.getElementById("contenidoComprobante");
+    contenido.innerHTML = "";
+
+    const encabezado = document.createElement("div");
+    encabezado.className = "comprobante-encabezado";
+    const titulo = document.createElement("h2");
+    titulo.textContent = "MI NEGOCIO";
+    const subtitulo = document.createElement("p");
+    subtitulo.textContent = "Comprobante de venta";
+    encabezado.append(titulo, subtitulo);
+
+    const numero = document.createElement("p");
+    numero.className = "comprobante-numero";
+    numero.textContent = "Operación: " + String(venta.id ?? "—");
+    const fecha = document.createElement("p");
+    const fechaTexto = venta.fechaHora
+        ? new Date(venta.fechaHora).toLocaleString("es-PE")
+        : (venta.fecha || "Fecha no disponible");
+    fecha.textContent = "Fecha: " + fechaTexto;
+
+    const tabla = document.createElement("div");
+    tabla.className = "comprobante-linea";
+    const producto = document.createElement("strong");
+    producto.textContent = venta.productoNombre || venta.concepto || "Venta";
+    const detalle = document.createElement("span");
+    const cantidad = Number(venta.cantidad || 1);
+    const precio = Number(venta.precioUnitario ?? (Number(venta.monto || 0) / cantidad));
+    detalle.textContent = cantidad + " × " + formato(precio);
+    const total = document.createElement("div");
+    total.className = "comprobante-total";
+    const etiquetaTotal = document.createElement("span");
+    etiquetaTotal.textContent = "TOTAL";
+    const importeTotal = document.createElement("strong");
+    importeTotal.textContent = formato(Number(venta.monto || 0));
+    tabla.append(producto, detalle);
+    total.append(etiquetaTotal, importeTotal);
+    const nota = document.createElement("p");
+    nota.className = "comprobante-nota";
+    nota.textContent = "Gracias por tu compra.";
+    contenido.append(encabezado, numero, fecha, tabla, total, nota);
+    panel.hidden = false;
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function cerrarComprobante() {
+    document.getElementById("comprobanteVenta").hidden = true;
 }
 
 function guardarCliente() {
@@ -507,6 +566,8 @@ function mostrarClientes() {
 }
 document.getElementById("guardarCliente").addEventListener("click", guardarCliente);
 document.getElementById("buscarVenta").addEventListener("input", mostrarVentas);
+document.getElementById("cerrarComprobante").addEventListener("click", cerrarComprobante);
+document.getElementById("imprimirComprobante").addEventListener("click", () => window.print());
 document.getElementById("guardarGasto").addEventListener("click", guardarGasto);
 document.getElementById("cancelarGasto").addEventListener("click", cerrarFormularioGasto);
 document.getElementById("exportarDatos").addEventListener("click", exportarDatos);
