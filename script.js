@@ -175,8 +175,11 @@ function mostrarProductos() {
         const resultadoVenta = Number(producto.precio) * cantidadLote;
         const ganancia = document.createElement("div");
         ganancia.className = "producto-detalles";
-        ganancia.textContent = "Ganancia total: " + formato(gananciaTotal) +
-            " · Resultado de vender " + cantidadLote + " unidades: " + formato(resultadoVenta);
+        const lineaGanancia = document.createElement("div");
+        lineaGanancia.textContent = "Ganancia total: " + formato(gananciaTotal);
+        const lineaResultado = document.createElement("div");
+        lineaResultado.textContent = "Resultado de vender " + cantidadLote + " unidades: " + formato(resultadoVenta);
+        ganancia.append(lineaGanancia, lineaResultado);
         const stock = document.createElement("span");
         stock.className = "stock-etiqueta";
         if (producto.cantidad <= 5) {
