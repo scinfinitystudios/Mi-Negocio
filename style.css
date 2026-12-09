@@ -699,3 +699,68 @@ input::placeholder {
     #comprobanteVenta > button { display: none !important; }
     .comprobante-documento { border: none; }
 }
+
+
+/* REPORTES DE GANANCIAS */
+.seccion-reportes {
+    margin-top: 28px;
+    padding: 18px;
+    background: #fff;
+    border-radius: 17px;
+    box-shadow: 0 3px 12px #00000008;
+}
+.seccion-reportes .encabezado-vista { margin-top: 0; }
+.seccion-reportes select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #e1e8e3;
+    border-radius: 10px;
+    background: #fafcfb;
+    font-size: 14px;
+}
+.reporte-tarjetas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+}
+.reporte-metrica {
+    padding: 14px;
+    border-radius: 12px;
+    background: #f5f8f6;
+    min-width: 0;
+}
+.reporte-metrica span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.4;
+}
+.reporte-metrica strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+.reporte-neto {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 13px;
+    padding: 17px;
+    border-radius: 12px;
+    background: #e4f7ec;
+}
+.reporte-neto span { font-size: 11px; font-weight: bold; }
+.reporte-neto strong { font-size: 19px; font-variant-numeric: tabular-nums; }
+.reporte-aviso {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 9px;
+    background: #fff6e5;
+    color: #8a641d;
+    font-size: 11px;
+    line-height: 1.5;
+}
