@@ -222,6 +222,30 @@
                 <div><span>Gastos registrados</span><h3 id="resumenCantidadGastos">0</h3></div>
                 <div><span>Total de gastos</span><h3 id="resumenTotalGastos">S/ 0.00</h3></div>
             </div>
+            <section class="seccion-reportes">
+                <div class="encabezado-vista">
+                    <h2>Reportes de ganancias</h2>
+                    <p>Consulta el resultado de tu negocio por período.</p>
+                </div>
+                <label class="buscador-label" for="periodoReporte">Período del reporte</label>
+                <select id="periodoReporte" class="campo-busqueda">
+                    <option value="dia">Hoy</option>
+                    <option value="semana">Esta semana</option>
+                    <option value="mes" selected>Este mes</option>
+                </select>
+                <div class="reporte-tarjetas">
+                    <div class="reporte-metrica"><span>Ventas</span><strong id="reporteVentas">S/ 0.00</strong></div>
+                    <div class="reporte-metrica"><span>Costo de mercadería</span><strong id="reporteCosto">S/ 0.00</strong></div>
+                    <div class="reporte-metrica"><span>Ganancia bruta</span><strong id="reporteBruta">S/ 0.00</strong></div>
+                    <div class="reporte-metrica"><span>Gastos</span><strong id="reporteGastos">S/ 0.00</strong></div>
+                </div>
+                <div class="reporte-neto">
+                    <span>GANANCIA NETA</span>
+                    <strong id="reporteNeta">S/ 0.00</strong>
+                </div>
+                <p id="reporteDetalle" class="texto-ayuda">Incluye las operaciones del período seleccionado.</p>
+                <p id="reporteAviso" class="reporte-aviso" hidden>Algunas ventas antiguas no guardan el costo unitario de ese momento. Su costo se estima con el costo actual registrado del producto.</p>
+            </section>
             <button class="boton-principal" id="gastoDesdeMas">+ Registrar gasto</button>
             <div id="formularioGasto" class="formulario-producto" hidden>
                 <h3>Nuevo gasto</h3>
