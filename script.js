@@ -280,7 +280,7 @@ function mostrarProductos() {
         const accionesProducto = document.createElement("div");
         accionesProducto.className = "acciones-cliente";
         const editar = document.createElement("button");
-        editar.className = "boton-secundario";
+        editar.className = "boton-secundario boton-editar-cliente";
         editar.textContent = "Editar";
         editar.addEventListener("click", () => editarProducto(producto, tarjeta));
         const eliminar = document.createElement("button");
@@ -621,7 +621,7 @@ function mostrarClientes() {
             acciones.append(llamar, whatsapp);
         }
         const historial = document.createElement("button");
-        historial.className = "boton-secundario";
+        historial.className = "boton-secundario boton-historial-cliente";
         historial.textContent = "Ver historial";
         historial.addEventListener("click", () => {
             const existente = tarjeta.querySelector(".historial-cliente");
