@@ -224,6 +224,14 @@ function mostrarProductos() {
             "Compra: " + formato(producto.costo) +
             " · Existencias: " + producto.cantidad;
 
+        const gananciaUnidad = Number(producto.precio) - Number(producto.costo);
+        const gananciaStock = gananciaUnidad * Number(producto.cantidad);
+        const ganancia = document.createElement("div");
+        ganancia.className = "producto-detalles";
+        ganancia.textContent =
+            "Ganancia por unidad: " + formato(gananciaUnidad) +
+            " · Ganancia potencial del stock: " + formato(gananciaStock);
+
         const stock = document.createElement("span");
         stock.className = "stock-etiqueta";
 
@@ -253,7 +261,7 @@ function mostrarProductos() {
             mostrarProductos();
         });
 
-        tarjeta.append(cabecera, detalles, stock, eliminar);
+        tarjeta.append(cabecera, detalles, ganancia, stock, eliminar);
         lista.appendChild(tarjeta);
     });
 }
