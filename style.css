@@ -878,3 +878,21 @@ input::placeholder {
     .seccion-reportes .boton-exportar-reporte { display:none !important; }
     .grafico-reporte { overflow:visible; }
 }
+
+/* GESTION DE CLIENTES */
+#clientesView textarea {
+    width:100%; padding:14px; border:1px solid #e1e8e3; border-radius:10px;
+    outline:none; background:#fafcfb; font:inherit; resize:vertical;
+}
+#clientesView textarea:focus { border-color:var(--green); }
+.cliente-card { overflow:hidden; }
+.cliente-notas { margin:10px 0 0; }
+.acciones-cliente { flex-wrap:wrap; }
+.acciones-cliente .enlace-cliente {
+    display:inline-flex; align-items:center; justify-content:center;
+    text-decoration:none; font-size:11px;
+}
+.historial-cliente { margin-top:13px; padding:10px; background:#f5f8f6; border-radius:10px; }
+.historial-cliente-fila { padding:9px 0; border-bottom:1px solid #e5ece7; font-size:11px; line-height:1.5; }
+.historial-cliente-fila:last-child { border-bottom:0; }
+#ventasView #clienteVenta { width:100%; padding:14px; border:1px solid #e1e8e3; border-radius:10px; background:#fafcfb; font-size:14px; }
