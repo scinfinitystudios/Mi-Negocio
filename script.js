@@ -214,7 +214,7 @@ function abrirNuevaVenta() {
 function cargarOpcionesVenta() {
     const selectorProducto = document.getElementById("productoVenta");
     const seleccionAnterior = selectorProducto.value;
-    const nombresPermitidos = ["Agua", "Gaseosa", "Marciano"];
+    const nombresPermitidos = ["Agua", "Coca-Cola", "Marciano"];
     selectorProducto.innerHTML = '<option value="">Selecciona un producto</option>';
     nombresPermitidos.forEach(nombre => {
         const producto = productos.find(p =>
@@ -238,8 +238,8 @@ function cargarOpcionesVenta() {
     )) selectorProducto.value = seleccionAnterior;
     actualizarPrecioVenta();
 }
-function esGaseosa(producto) {
-    return (producto?.nombre || "").trim().toLocaleLowerCase("es") === "gaseosa";
+function esCocaCola(producto) {
+    return (producto?.nombre || "").trim().toLocaleLowerCase("es") === "coca-cola";
 }
 function actualizarPrecioVenta() {
     const idProducto = Number(document.getElementById("productoVenta").value);
@@ -254,11 +254,11 @@ function actualizarPrecioVenta() {
         actualizarTotalVenta();
         return;
     }
-    if (esGaseosa(producto)) {
+    if (esCocaCola(producto)) {
         campoPrecio.readOnly = false;
         campoPrecio.value = "";
         campoPrecio.placeholder = "Escribe el precio de esta venta";
-        ayuda.textContent = "Para gaseosa, ingresa el precio manualmente en cada venta.";
+        ayuda.textContent = "Para Coca-Cola, ingresa el precio manualmente en cada venta.";
     } else {
         campoPrecio.readOnly = true;
         campoPrecio.value = Number(producto.precio).toFixed(2);
@@ -297,7 +297,7 @@ function confirmarVenta() {
         alert("No hay suficiente stock. Disponible: " + producto.cantidad); return;
     }
     if (precioTexto === "" || !Number.isFinite(precio) || precio <= 0) {
-        alert(esGaseosa(producto) ? "Ingresa el precio de esta gaseosa." :
+        alert(esCocaCola(producto) ? "Ingresa el precio de esta Coca-Cola." :
             "El producto no tiene un precio registrado válido.");
         return;
     }
