@@ -170,7 +170,7 @@ function editarProducto(producto, tarjeta) {
     const botones = document.createElement("div");
     botones.className = "botones-formulario";
     const guardar = document.createElement("button");
-    guardar.type = "submit";
+    guardar.type = "button";
     guardar.className = "boton-principal";
     guardar.textContent = "Guardar cambios";
     const cancelar = document.createElement("button");
@@ -181,8 +181,7 @@ function editarProducto(producto, tarjeta) {
     botones.append(guardar, cancelar);
     formulario.appendChild(botones);
 
-    formulario.addEventListener("submit", evento => {
-        evento.preventDefault();
+    guardar.addEventListener("click", () => {
         const nuevoNombre = entradas.nombre.value.trim();
         const nuevoCosto = Number(entradas.costo.value);
         const nuevoPrecio = Number(entradas.precio.value);
@@ -197,12 +196,21 @@ function editarProducto(producto, tarjeta) {
             return;
         }
 
-        producto.nombre = nuevoNombre;
-        producto.costo = nuevoCosto;
-        producto.precio = nuevoPrecio;
-        producto.cantidad = nuevoStock;
-        const cantidadBase = Number(producto.cantidadInicial ?? nuevoStock);
-        producto.costoUnitario = cantidadBase > 0 ? nuevoCosto / cantidadBase : 0;
+        const productoActual = productos.find(p => p.id === producto.id);
+        if (!productoActual) {
+            alert("No se encontró el producto. Actualiza la página e inténtalo de nuevo.");
+            return;
+        }
+
+        productoActual.nombre = nuevoNombre;
+        productoActual.costo = nuevoCosto;
+        productoActual.precio = nuevoPrecio;
+        productoActual.cantidad = nuevoStock;
+
+        // Al editar, el costo ingresado corresponde al nuevo lote/cantidad indicada.
+        productoActual.cantidadInicial = nuevoStock;
+        productoActual.costoUnitario = nuevoStock > 0 ? nuevoCosto / nuevoStock : 0;
+
         guardarDatos();
         mostrarProductos();
         cargarOpcionesVenta();
