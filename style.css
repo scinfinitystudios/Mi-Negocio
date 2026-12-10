@@ -1183,8 +1183,12 @@ input::placeholder {
     margin: 0 0 12px;
 }
 #clientesView .boton-agregar-cliente {
-    width: 46px;
-    height: 46px;
+    position: fixed;
+    right: max(20px, calc((100vw - 600px) / 2 + 20px));
+    bottom: calc(89px + env(safe-area-inset-bottom));
+    z-index: 20;
+    width: 58px;
+    height: 58px;
     border: 0;
     border-radius: 50%;
     background: #16834a;
@@ -1192,13 +1196,13 @@ input::placeholder {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 30px;
+    font-size: 36px;
     line-height: 1;
     font-weight: 400;
-    box-shadow: 0 3px 9px rgba(22, 131, 74, .22);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .24);
     cursor: pointer;
 }
-#clientesView .boton-agregar-cliente:active { transform: scale(.96); }
+#clientesView .boton-agregar-cliente:active { transform: scale(.94); }
 #clientesView #formularioCliente[hidden] { display: none !important; }
 #clientesView .formulario-cliente-compacto .botones-formulario {
     display: grid;
