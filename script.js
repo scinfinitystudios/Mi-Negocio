@@ -562,6 +562,7 @@ function guardarCliente() {
     clientes.push({ id: Date.now(), nombre, telefono, direccion, notas, fechaRegistro: new Date().toISOString() });
     guardarDatos();
     ["nombreCliente","telefonoCliente","direccionCliente","notasCliente"].forEach(id => document.getElementById(id).value = "");
+    cerrarFormularioCliente();
     mostrarClientes();
     cargarOpcionesClientes();
     alert("Cliente guardado correctamente.");
@@ -604,6 +605,23 @@ function cargarOpcionesClientes() {
         selector.value = seleccionado;
     }
 }
+function abrirFormularioCliente() {
+    const formulario = document.getElementById("formularioCliente");
+    if (!formulario) return;
+    formulario.hidden = false;
+    formulario.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("nombreCliente").focus();
+}
+
+function cerrarFormularioCliente() {
+    const formulario = document.getElementById("formularioCliente");
+    if (formulario) formulario.hidden = true;
+    ["nombreCliente", "telefonoCliente", "direccionCliente", "notasCliente"].forEach(id => {
+        const campo = document.getElementById(id);
+        if (campo) campo.value = "";
+    });
+}
+
 function mostrarClientes() {
     const lista = document.getElementById("listaClientes");
     const busqueda = (document.getElementById("buscarCliente")?.value || "").trim().toLocaleLowerCase("es");
@@ -706,6 +724,8 @@ function mostrarClientes() {
     });
 }
 document.getElementById("guardarCliente").addEventListener("click", guardarCliente);
+document.getElementById("abrirFormularioCliente").addEventListener("click", abrirFormularioCliente);
+document.getElementById("cancelarFormularioCliente").addEventListener("click", cerrarFormularioCliente);
 document.getElementById("buscarCliente").addEventListener("input", mostrarClientes);
 document.getElementById("buscarVenta").addEventListener("input", mostrarVentas);
 document.getElementById("cerrarComprobante").addEventListener("click", cerrarComprobante);
