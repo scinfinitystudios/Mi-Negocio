@@ -1174,3 +1174,34 @@ input::placeholder {
     font-size:14px;
     font-weight:700;
 }
+
+
+/* Acceso compacto al formulario de clientes */
+#clientesView .clientes-acciones-superior {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 12px;
+}
+#clientesView .boton-agregar-cliente {
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    background: #16834a;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    line-height: 1;
+    font-weight: 400;
+    box-shadow: 0 3px 9px rgba(22, 131, 74, .22);
+    cursor: pointer;
+}
+#clientesView .boton-agregar-cliente:active { transform: scale(.96); }
+#clientesView #formularioCliente[hidden] { display: none !important; }
+#clientesView .formulario-cliente-compacto .botones-formulario {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
