@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#10251f">
     <title>Mi negocio</title>
-    <link rel="stylesheet" href="style.css?v=20261210-client-form">
+    <link rel="stylesheet" href="style.css?v=20261210-client-plus">
 </head>
 
 <body>
@@ -236,7 +236,12 @@
                 <h2>Clientes</h2>
                 <p>Guarda y consulta los datos de tus clientes.</p>
             </div>
-            <div class="formulario-producto formulario-cliente-compacto">
+            <div class="clientes-acciones-superior">
+                <button type="button" class="boton-agregar-cliente" id="abrirFormularioCliente" aria-label="Agregar nuevo cliente" title="Agregar cliente">
+                    <span aria-hidden="true">+</span>
+                </button>
+            </div>
+            <div class="formulario-producto formulario-cliente-compacto" id="formularioCliente" hidden>
                 <div class="cliente-formulario-encabezado">
                     <h3>Nuevo cliente</h3>
                     <span>REGISTRO DE CLIENTES</span>
@@ -257,7 +262,10 @@
                     <label for="notasCliente">Notas <span>(opcional)</span></label>
                     <textarea id="notasCliente" rows="3" placeholder="Detalles adicionales del cliente"></textarea>
                 </div>
-                <button class="boton-principal" id="guardarCliente" type="button">Guardar cliente</button>
+                <div class="botones-formulario">
+                    <button class="boton-principal" id="guardarCliente" type="button">Guardar cliente</button>
+                    <button class="boton-secundario" id="cancelarFormularioCliente" type="button">Cancelar</button>
+                </div>
             </div>
             <div class="inventario-resumen">
                 <div><span>Total de clientes</span><h3 id="totalClientes">0</h3></div>
@@ -383,6 +391,6 @@
 
 </div>
 
-<script src="script.js?v=20261210-dynamic-products"></script>
+<script src="script.js?v=20261210-client-plus"></script>
 </body>
 </html>
