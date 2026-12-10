@@ -998,3 +998,99 @@ input::placeholder {
     #ventasView .venta-detalles-grid { gap: 7px; }
     #ventasView .venta-detalles-grid input { padding: 11px 8px; }
 }
+
+
+/* FORMULARIO RAPIDO DE PRODUCTOS */
+#productosView .formulario-producto-rapido {
+    padding: 18px;
+    border: 1px solid #e8eee9;
+}
+#productosView .producto-form-subtitulo {
+    margin: -10px 0 18px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+}
+#productosView .producto-campo { margin-top: 15px; }
+#productosView .producto-campo > label,
+#productosView .producto-campos-grid label {
+    display: block;
+    margin: 0 0 7px;
+    color: #35483e;
+    font-size: 12px;
+    font-weight: 700;
+}
+#productosView .producto-campo input {
+    min-height: 46px;
+    border-color: #e0e9e3;
+    background: #fbfdfb;
+}
+#productosView .producto-campo input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px #16a36a18;
+}
+#productosView .producto-campos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+#productosView .producto-campos-grid input { min-width: 0; }
+#productosView .resumen-producto {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid #d9eee1;
+    border-radius: 14px;
+    background: #eff9f2;
+}
+#productosView .resumen-producto h4 {
+    margin-bottom: 1px;
+    color: #234b36;
+    font-size: 14px;
+}
+#productosView .resumen-producto > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+}
+#productosView .resumen-producto span { color: #607267; }
+#productosView .resumen-producto strong {
+    color: #20372a;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+#productosView .resumen-producto .resumen-ganancia-producto {
+    padding-top: 11px;
+    border-top: 1px solid #d3e8d9;
+    font-weight: 700;
+}
+#productosView .resumen-ganancia-producto strong {
+    color: var(--green);
+    font-size: 19px;
+}
+#productosView .resumen-producto small {
+    color: #74877b;
+    font-size: 10px;
+    line-height: 1.5;
+}
+#productosView .formulario-producto-rapido .botones-formulario {
+    grid-template-columns: 1.3fr 1fr;
+    gap: 9px;
+    margin-top: 16px;
+}
+#productosView .formulario-producto-rapido .boton-principal,
+#productosView .formulario-producto-rapido .boton-secundario {
+    min-height: 46px;
+    padding: 12px 9px;
+    border-radius: 11px;
+    font-size: 13px;
+}
+@media (max-width: 360px) {
+    #productosView .formulario-producto-rapido { padding: 14px; }
+    #productosView .producto-campos-grid { gap: 7px; }
+    #productosView .producto-campos-grid input { padding: 11px 8px; }
+}
