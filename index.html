@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#10251f">
     <title>Mi negocio</title>
-    <link rel="stylesheet" href="style.css?v=20261210-product-form">
+    <link rel="stylesheet" href="style.css?v=20261210-client-form">
 </head>
 
 <body>
@@ -236,17 +236,28 @@
                 <h2>Clientes</h2>
                 <p>Guarda y consulta los datos de tus clientes.</p>
             </div>
-            <div class="formulario-producto">
-                <h3>Agregar cliente</h3>
-                <label for="nombreCliente">Nombre</label>
-                <input id="nombreCliente" type="text" placeholder="Nombre del cliente">
-                <label for="telefonoCliente">Teléfono (opcional)</label>
-                <input id="telefonoCliente" type="tel" placeholder="Número de teléfono">
-                <label for="direccionCliente">Dirección o zona (opcional)</label>
-                <input id="direccionCliente" type="text" placeholder="Ej. Trujillo centro">
-                <label for="notasCliente">Notas (opcional)</label>
-                <textarea id="notasCliente" rows="3" placeholder="Preferencias u otra información"></textarea>
-                <button class="boton-principal" id="guardarCliente" style="margin-top:18px">Guardar cliente</button>
+            <div class="formulario-producto formulario-cliente-compacto">
+                <div class="cliente-formulario-encabezado">
+                    <h3>Nuevo cliente</h3>
+                    <span>REGISTRO DE CLIENTES</span>
+                </div>
+                <div class="cliente-campo">
+                    <label for="nombreCliente">Nombre completo</label>
+                    <input id="nombreCliente" type="text" placeholder="Escribe el nombre del cliente">
+                </div>
+                <div class="cliente-campo">
+                    <label for="telefonoCliente">Teléfono <span>(opcional)</span></label>
+                    <input id="telefonoCliente" type="tel" placeholder="Número de contacto">
+                </div>
+                <div class="cliente-campo">
+                    <label for="direccionCliente">Dirección o zona <span>(opcional)</span></label>
+                    <input id="direccionCliente" type="text" placeholder="Ej. Trujillo centro">
+                </div>
+                <div class="cliente-campo">
+                    <label for="notasCliente">Notas <span>(opcional)</span></label>
+                    <textarea id="notasCliente" rows="3" placeholder="Detalles adicionales del cliente"></textarea>
+                </div>
+                <button class="boton-principal" id="guardarCliente" type="button">Guardar cliente</button>
             </div>
             <div class="inventario-resumen">
                 <div><span>Total de clientes</span><h3 id="totalClientes">0</h3></div>
