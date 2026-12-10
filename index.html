@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#10251f">
     <title>Mi negocio</title>
-    <link rel="stylesheet" href="style.css?v=20261209-clientes-ui">
+    <link rel="stylesheet" href="style.css?v=20261210-ventas-form">
 </head>
 
 <body>
@@ -161,22 +161,43 @@
             <button class="boton-principal" id="nuevaVentaDesdeVentas">+ Registrar venta</button>
             <label class="buscador-label" for="buscarVenta">Buscar en ventas</label>
             <input class="campo-busqueda" id="buscarVenta" type="search" placeholder="Producto o cliente">
-            <div id="formularioVenta" class="formulario-producto" hidden>
+            <div id="formularioVenta" class="formulario-producto formulario-venta-ordenado" hidden>
                 <h3>Nueva venta</h3>
-                <label for="productoVenta">Producto</label>
-                <select id="productoVenta">
-                    <option value="">Selecciona un producto</option>
-                </select>
-                <label for="clienteVenta">Cliente (opcional)</label>
-                <select id="clienteVenta">
-                    <option value="">Venta sin cliente</option>
-                </select>
-                <label for="cantidadVenta">Cantidad</label>
-                <input id="cantidadVenta" type="number" min="1" step="1" value="1">
-                <label for="precioVenta">Precio por unidad (S/)</label>
-                <input id="precioVenta" type="number" min="0.01" step="0.01" placeholder="Precio del producto">
-                <small id="ayudaPrecioVenta" class="texto-ayuda">El precio registrado se cargará automáticamente.</small>
-                <div class="total-venta">Total: <strong id="totalVenta">S/ 0.00</strong></div>
+
+                <div class="venta-bloque">
+                    <label for="productoVenta">1. Producto</label>
+                    <select id="productoVenta">
+                        <option value="">Selecciona un producto</option>
+                    </select>
+                    <small id="ayudaPrecioVenta" class="texto-ayuda">El precio se carga automáticamente.</small>
+                </div>
+
+                <div class="venta-bloque">
+                    <label for="clienteVenta">2. Cliente</label>
+                    <select id="clienteVenta">
+                        <option value="">Venta sin cliente</option>
+                    </select>
+                </div>
+
+                <div class="venta-bloque">
+                    <label>3. Detalles de venta</label>
+                    <div class="venta-detalles-grid">
+                        <div>
+                            <label for="cantidadVenta">Cantidad</label>
+                            <input id="cantidadVenta" type="number" min="1" step="1" value="1">
+                        </div>
+                        <div>
+                            <label for="precioVenta">Precio unidad</label>
+                            <input id="precioVenta" type="number" min="0.01" step="0.01" placeholder="S/ 0.00">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="total-venta">
+                    <span>TOTAL A VENDER</span>
+                    <strong id="totalVenta">S/ 0.00</strong>
+                </div>
+
                 <div class="botones-formulario">
                     <button id="confirmarVenta" class="boton-principal">Guardar venta</button>
                     <button id="cancelarVenta" class="boton-secundario">Cancelar</button>
