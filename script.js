@@ -94,7 +94,27 @@ function cambiarVista(nombre) {
 /* PRODUCTOS */
 function abrirFormulario() {
     document.getElementById("formularioProducto").hidden = false;
+    actualizarResumenProducto();
     document.getElementById("nombreProducto").focus();
+}
+function actualizarResumenProducto() {
+    const costoCampo = document.getElementById("costoProducto").value;
+    const precioCampo = document.getElementById("precioProducto").value;
+    const cantidadCampo = document.getElementById("cantidadProducto").value;
+    const costo = Number(costoCampo);
+    const precio = Number(precioCampo);
+    const cantidad = Number(cantidadCampo);
+    const datosValidos = costoCampo !== "" && precioCampo !== "" && cantidadCampo !== "" &&
+        Number.isFinite(costo) && Number.isFinite(precio) && Number.isInteger(cantidad) &&
+        costo >= 0 && precio >= 0 && cantidad >= 0;
+    const inversion = datosValidos ? costo : 0;
+    const venta = datosValidos ? precio * cantidad : 0;
+    const ganancia = venta - inversion;
+    document.getElementById("resumenInversionProducto").textContent = formato(inversion);
+    document.getElementById("resumenVentaProducto").textContent = formato(venta);
+    const campoGanancia = document.getElementById("resumenGananciaProducto");
+    campoGanancia.textContent = formato(ganancia);
+    campoGanancia.style.color = ganancia >= 0 ? "var(--green)" : "#d65e4e";
 }
 function cerrarFormulario() {
     document.getElementById("formularioProducto").hidden = true;
@@ -102,6 +122,7 @@ function cerrarFormulario() {
     document.getElementById("costoProducto").value = "";
     document.getElementById("precioProducto").value = "";
     document.getElementById("cantidadProducto").value = "";
+    actualizarResumenProducto();
 }
 function guardarProducto() {
     const nombre = document.getElementById("nombreProducto").value.trim();
@@ -431,6 +452,9 @@ document.getElementById("btnCliente").addEventListener("click", () => cambiarVis
 document.getElementById("abrirFormulario").addEventListener("click", abrirFormulario);
 document.getElementById("guardarProducto").addEventListener("click", guardarProducto);
 document.getElementById("cancelarProducto").addEventListener("click", cerrarFormulario);
+document.getElementById("costoProducto").addEventListener("input", actualizarResumenProducto);
+document.getElementById("precioProducto").addEventListener("input", actualizarResumenProducto);
+document.getElementById("cantidadProducto").addEventListener("input", actualizarResumenProducto);
 document.querySelectorAll(".nav-item").forEach(boton => {
     boton.addEventListener("click", () => cambiarVista(boton.dataset.seccion));
 });
