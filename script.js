@@ -337,29 +337,40 @@ function normalizarNombreProducto(nombre) {
 }
 function cargarOpcionesVenta() {
     const selectorProducto = document.getElementById("productoVenta");
-    const seleccionAnterior = selectorProducto.value;
-    const nombresPermitidos = [
-        "Agua", "Marciano", "Maltin Power", "Coca Cola", "Inca Kola",
-        "Concordia", "Guaraná", "Sporade", "Cifrut", "Volt"
-    ];
-    selectorProducto.innerHTML = '<option value="">Selecciona un producto</option>';
-    nombresPermitidos.forEach(nombre => {
-        const producto = productos.find(p =>
-            normalizarNombreProducto(p.nombre) === normalizarNombreProducto(nombre)
-        );
-        const opcion = document.createElement("option");
-        if (!producto) {
-            opcion.value = "";
-            opcion.textContent = nombre + " · Regístralo en Productos";
-            opcion.disabled = true;
-        } else {
-            opcion.value = String(producto.id);
-            opcion.textContent = nombre + (producto.cantidad > 0
-                ? " · Stock: " + producto.cantidad : " · Sin existencias");
-            opcion.disabled = producto.cantidad <= 0;
+    if (!selectorProducto) return;
+
+    // Leer el inventario más reciente guardado en este navegador.
+    try {
+        const productosGuardados = JSON.parse(localStorage.getItem("productos") || "[]");
+        if (Array.isArray(productosGuardados)) productos = productosGuardados;
+    } catch (error) {
+        console.error("No se pudieron leer los productos guardados:", error);
+    }
+
+    // Compatibilidad con productos antiguos que no tenían identificador.
+    let datosActualizados = false;
+    productos.forEach((producto, indice) => {
+        if (!producto || typeof producto !== "object") return;
+        if (producto.id == null || producto.id === "") {
+            producto.id = Date.now() + indice;
+            datosActualizados = true;
         }
+    });
+    if (datosActualizados) guardarDatos();
+
+    const seleccionAnterior = selectorProducto.value;
+    selectorProducto.innerHTML = '<option value="">Selecciona un producto</option>';
+
+    productos.forEach(producto => {
+        if (!producto || !producto.nombre) return;
+        const opcion = document.createElement("option");
+        opcion.value = String(producto.id);
+        opcion.textContent = producto.nombre + (Number(producto.cantidad) > 0
+            ? " · Stock: " + producto.cantidad : " · Sin existencias");
+        opcion.disabled = Number(producto.cantidad) <= 0;
         selectorProducto.appendChild(opcion);
     });
+
     if ([...selectorProducto.options].some(opcion =>
         opcion.value === seleccionAnterior && !opcion.disabled
     )) selectorProducto.value = seleccionAnterior;
