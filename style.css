@@ -1094,3 +1094,83 @@ input::placeholder {
     #productosView .producto-campos-grid { gap: 7px; }
     #productosView .producto-campos-grid input { padding: 11px 8px; }
 }
+
+
+/* Formulario compacto de registro de clientes */
+#clientesView .formulario-cliente-compacto {
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    padding:18px;
+    border:1px solid rgba(30, 120, 75, .12);
+    border-radius:18px;
+    background:#fff;
+    box-shadow:0 5px 18px rgba(16, 37, 31, .05);
+}
+#clientesView .cliente-formulario-encabezado {
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    margin-bottom:2px;
+}
+#clientesView .cliente-formulario-encabezado h3 {
+    margin:0;
+    font-size:20px;
+    font-weight:750;
+    color:var(--text, #18352a);
+}
+#clientesView .cliente-formulario-encabezado span {
+    font-size:10px;
+    font-weight:750;
+    letter-spacing:1.1px;
+    color:var(--green, #16834d);
+}
+#clientesView .cliente-campo {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    min-width:0;
+}
+#clientesView .cliente-campo label {
+    margin:0;
+    font-size:13px;
+    font-weight:650;
+    color:var(--text, #263b32);
+}
+#clientesView .cliente-campo label span {
+    font-size:11px;
+    font-weight:400;
+    color:#87928c;
+}
+#clientesView .formulario-cliente-compacto input,
+#clientesView .formulario-cliente-compacto textarea {
+    box-sizing:border-box;
+    width:100%;
+    min-height:45px;
+    margin:0;
+    padding:12px 13px;
+    border:1px solid #dfe8e2;
+    border-radius:11px;
+    background:#fbfdfb;
+    font:inherit;
+    font-size:14px;
+    color:#20372d;
+}
+#clientesView .formulario-cliente-compacto textarea {
+    min-height:82px;
+    resize:vertical;
+}
+#clientesView .formulario-cliente-compacto input:focus,
+#clientesView .formulario-cliente-compacto textarea:focus {
+    outline:none;
+    border-color:var(--green, #16834d);
+    box-shadow:0 0 0 3px rgba(22, 131, 77, .09);
+}
+#clientesView #guardarCliente {
+    width:100%;
+    min-height:46px;
+    margin:3px 0 0;
+    border-radius:12px;
+    font-size:14px;
+    font-weight:700;
+}
