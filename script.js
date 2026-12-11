@@ -1007,3 +1007,27 @@ actualizarPanel();
 mostrarProductos();
 cargarOpcionesClientes();
 cambiarVista("inicio");
+
+
+/* Preferencia visual premium: modo claro / oscuro */
+(function iniciarTema() {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "theme-toggle";
+  boton.setAttribute("aria-label", "Cambiar apariencia");
+  boton.title = "Cambiar apariencia";
+  const perfil = document.querySelector(".topbar .perfil");
+  if (perfil && perfil.parentNode) perfil.parentNode.insertBefore(boton, perfil);
+  let tema = "light";
+  try { tema = localStorage.getItem("miNegocioTema") || "light"; } catch (_) {}
+  function aplicarTema(valor) {
+    tema = valor === "dark" ? "dark" : "light";
+    document.body.dataset.theme = tema;
+    boton.textContent = tema === "dark" ? "☀" : "☾";
+    boton.setAttribute("aria-label", tema === "dark" ? "Activar modo claro" : "Activar modo oscuro");
+    boton.title = tema === "dark" ? "Activar modo claro" : "Activar modo oscuro";
+    try { localStorage.setItem("miNegocioTema", tema); } catch (_) {}
+  }
+  boton.addEventListener("click", () => aplicarTema(tema === "dark" ? "light" : "dark"));
+  aplicarTema(tema);
+})();
