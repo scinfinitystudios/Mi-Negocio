@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#10251f">
     <title>Mi negocio</title>
-    <link rel="stylesheet" href="style.css?v=20261210-client-fab">
+    <link rel="stylesheet" href="style.css?v=20261212-mi-dinero">
 </head>
 
 <body>
@@ -49,6 +49,33 @@
                     <p>Gastos</p>
                     <h3 id="gastos">S/ 0.00</h3>
                 </div>
+            </section>
+
+            <section class="seccion tarjeta-mi-dinero">
+                <div class="mi-dinero-cabecera">
+                    <div>
+                        <span class="mi-dinero-etiqueta">MI DINERO</span>
+                        <h2 id="saldoCapital">S/ 0.00</h2>
+                        <small>Dinero agregado al negocio</small>
+                    </div>
+                    <span class="mi-dinero-icono">S/</span>
+                </div>
+                <div class="mi-dinero-acciones">
+                    <button type="button" id="abrirAgregarDinero" class="boton-capital boton-capital-agregar">＋ Agregar dinero</button>
+                    <button type="button" id="abrirRetirarDinero" class="boton-capital boton-capital-retirar">− Retirar dinero</button>
+                </div>
+                <div id="formularioCapital" class="formulario-capital" hidden>
+                    <h3 id="tituloFormularioCapital">Agregar dinero</h3>
+                    <label for="conceptoCapital">Concepto</label>
+                    <input id="conceptoCapital" type="text" placeholder="Ej. Aporte personal">
+                    <label for="montoCapital">Monto (S/)</label>
+                    <input id="montoCapital" type="number" min="0.01" step="0.01" placeholder="0.00">
+                    <div class="botones-formulario">
+                        <button type="button" id="guardarCapital" class="boton-principal">Guardar</button>
+                        <button type="button" id="cancelarCapital" class="boton-secundario">Cancelar</button>
+                    </div>
+                </div>
+                <p class="mi-dinero-nota">Este saldo se lleva por separado de tus ventas, gastos y ganancias.</p>
             </section>
 
             <section class="seccion">
@@ -391,6 +418,6 @@
 
 </div>
 
-<script src="script.js?v=20261210-client-plus"></script>
+<script src="script.js?v=20261212-mi-dinero"></script>
 </body>
 </html>
