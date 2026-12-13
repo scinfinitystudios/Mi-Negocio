@@ -1042,10 +1042,22 @@ function exportarDatos() {
 
 /* MI DINERO: aportes y retiros separados de ventas y gastos */
 function saldoCapitalActual() {
-    return movimientosCapital.reduce((saldo, movimiento) => {
+    // Saldo de caja: aportes + ventas - retiros - compras de inventario - gastos.
+    const saldoAportesYRetiros = movimientosCapital.reduce((saldo, movimiento) => {
         const monto = Number(movimiento.monto || 0);
-        return saldo + (movimiento.tipo === "aporte" ? monto : -monto);
+        if (movimiento.tipo === "aporte") return saldo + monto;
+        return saldo - monto;
     }, 0);
+
+    const totalVentas = movimientos
+        .filter(movimiento => movimiento.tipo === "venta")
+        .reduce((total, movimiento) => total + Number(movimiento.monto || 0), 0);
+
+    const totalGastos = movimientos
+        .filter(movimiento => movimiento.tipo === "gasto")
+        .reduce((total, movimiento) => total + Number(movimiento.monto || 0), 0);
+
+    return saldoAportesYRetiros + totalVentas - totalGastos;
 }
 
 function actualizarSaldoCapital() {
