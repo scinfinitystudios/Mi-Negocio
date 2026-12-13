@@ -2,11 +2,14 @@
 let movimientos = JSON.parse(localStorage.getItem("movimientos")) || [];
 let productos = JSON.parse(localStorage.getItem("productos")) || [];
 let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
+let movimientosCapital = JSON.parse(localStorage.getItem("movimientosCapital")) || [];
+let tipoMovimientoCapital = "aporte";
 
 function guardarDatos() {
     localStorage.setItem("movimientos", JSON.stringify(movimientos));
     localStorage.setItem("productos", JSON.stringify(productos));
     localStorage.setItem("clientes", JSON.stringify(clientes));
+    localStorage.setItem("movimientosCapital", JSON.stringify(movimientosCapital));
 }
 
 function formato(monto) {
@@ -30,6 +33,7 @@ function actualizarPanel() {
         formato(ventasHoy - gastosHoy);
 
     mostrarMovimientos();
+    actualizarSaldoCapital();
 }
 
 function registrar(tipo) {
@@ -460,6 +464,10 @@ document.getElementById("btnVenta").addEventListener("click", abrirNuevaVenta);
 document.getElementById("btnGasto").addEventListener("click", abrirFormularioGasto);
 document.getElementById("btnProducto").addEventListener("click", () => cambiarVista("productos"));
 document.getElementById("btnCliente").addEventListener("click", () => cambiarVista("clientes"));
+document.getElementById("abrirAgregarDinero").addEventListener("click", () => abrirFormularioCapital("aporte"));
+document.getElementById("abrirRetirarDinero").addEventListener("click", () => abrirFormularioCapital("retiro"));
+document.getElementById("guardarCapital").addEventListener("click", guardarMovimientoCapital);
+document.getElementById("cancelarCapital").addEventListener("click", cerrarFormularioCapital);
 document.getElementById("abrirFormulario").addEventListener("click", abrirFormulario);
 document.getElementById("guardarProducto").addEventListener("click", guardarProducto);
 document.getElementById("cancelarProducto").addEventListener("click", cerrarFormulario);
@@ -990,7 +998,7 @@ function mostrarGastos() {
     });
 }
 function exportarDatos() {
-    const copia = { fechaExportacion: new Date().toISOString(), productos, clientes, movimientos };
+    const copia = { fechaExportacion: new Date().toISOString(), productos, clientes, movimientos, movimientosCapital };
     const archivo = new Blob([JSON.stringify(copia, null, 2)], {type:"application/json"});
     const url = URL.createObjectURL(archivo);
     const enlace = document.createElement("a");
@@ -1002,8 +1010,72 @@ function exportarDatos() {
     URL.revokeObjectURL(url);
 }
 
+/* MI DINERO: aportes y retiros separados de ventas y gastos */
+function saldoCapitalActual() {
+    return movimientosCapital.reduce((saldo, movimiento) => {
+        const monto = Number(movimiento.monto || 0);
+        return saldo + (movimiento.tipo === "aporte" ? monto : -monto);
+    }, 0);
+}
+
+function actualizarSaldoCapital() {
+    const elemento = document.getElementById("saldoCapital");
+    if (elemento) elemento.textContent = formato(saldoCapitalActual());
+}
+
+function abrirFormularioCapital(tipo) {
+    tipoMovimientoCapital = tipo;
+    const formulario = document.getElementById("formularioCapital");
+    document.getElementById("tituloFormularioCapital").textContent =
+        tipo === "aporte" ? "Agregar dinero" : "Retirar dinero";
+    document.getElementById("guardarCapital").textContent =
+        tipo === "aporte" ? "Guardar aporte" : "Confirmar retiro";
+    document.getElementById("conceptoCapital").value = "";
+    document.getElementById("montoCapital").value = "";
+    formulario.hidden = false;
+    document.getElementById("conceptoCapital").focus();
+}
+
+function cerrarFormularioCapital() {
+    document.getElementById("formularioCapital").hidden = true;
+    document.getElementById("conceptoCapital").value = "";
+    document.getElementById("montoCapital").value = "";
+}
+
+function guardarMovimientoCapital() {
+    const concepto = document.getElementById("conceptoCapital").value.trim();
+    const campoMonto = document.getElementById("montoCapital").value;
+    const monto = Number(campoMonto);
+    if (!concepto) {
+        alert("Escribe el concepto del movimiento.");
+        return;
+    }
+    if (campoMonto === "" || !Number.isFinite(monto) || monto <= 0) {
+        alert("Ingresa un monto válido.");
+        return;
+    }
+    if (tipoMovimientoCapital === "retiro" && monto > saldoCapitalActual()) {
+        alert("El retiro no puede superar el dinero agregado disponible.");
+        return;
+    }
+    movimientosCapital.unshift({
+        id: Date.now(),
+        tipo: tipoMovimientoCapital,
+        concepto,
+        monto,
+        fecha: new Date().toLocaleDateString("es-PE")
+    });
+    guardarDatos();
+    cerrarFormularioCapital();
+    actualizarSaldoCapital();
+    alert(tipoMovimientoCapital === "aporte"
+        ? "Dinero agregado correctamente."
+        : "Retiro registrado correctamente.");
+}
+
 /* INICIAR APLICACION */
 actualizarPanel();
+actualizarSaldoCapital();
 mostrarProductos();
 cargarOpcionesClientes();
 cambiarVista("inicio");
