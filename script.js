@@ -147,15 +147,45 @@ function guardarProducto() {
         alert("Revisa los precios y la cantidad ingresada.");
         return;
     }
+    // La compra del lote se paga con el saldo disponible de Mi dinero.
+    const saldoDisponible = saldoCapitalActual();
+    if (costo > saldoDisponible) {
+        alert("No tienes suficiente dinero disponible. Agrega dinero en Mi dinero antes de registrar esta compra.\n\nDisponible: " +
+            formato(saldoDisponible) + "\nCompra: " + formato(costo));
+        return;
+    }
+
+    const fechaCompra = new Date().toLocaleDateString("es-PE");
+    const idCompra = Date.now();
     productos.push({
-        id: Date.now(), nombre, costo, precio, cantidad,
+        id: idCompra, nombre, costo, precio, cantidad,
         cantidadInicial: cantidad,
         costoUnitario: cantidad > 0 ? costo / cantidad : 0
     });
+
+    // Registrar la compra en el saldo de capital y en los movimientos generales.
+    if (costo > 0) {
+        movimientosCapital.unshift({
+            id: idCompra,
+            tipo: "compra",
+            concepto: "Compra de inventario: " + nombre,
+            monto: costo,
+            fecha: fechaCompra
+        });
+        movimientos.unshift({
+            id: idCompra,
+            tipo: "compra_producto",
+            concepto: "Compra de inventario: " + nombre,
+            monto: costo,
+            fecha: fechaCompra
+        });
+    }
+
     guardarDatos();
     cerrarFormulario();
     mostrarProductos();
-    alert("Producto agregado correctamente.");
+    actualizarPanel();
+    alert("Producto agregado correctamente. La compra se descontó de Mi dinero y quedó registrada en Movimientos.");
 }
 function editarProducto(producto, tarjeta) {
     const editorExistente = tarjeta.querySelector(".editor-producto");
