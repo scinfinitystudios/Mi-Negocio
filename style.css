@@ -1209,3 +1209,90 @@ input::placeholder {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
 }
+
+
+/* TARJETA MI DINERO */
+#inicioView .tarjeta-mi-dinero {
+    padding:17px;
+    border:1px solid #dceee2;
+    border-radius:17px;
+    background:linear-gradient(135deg,#f0faf3,#ffffff);
+    box-shadow:0 3px 12px #00000008;
+}
+#inicioView .mi-dinero-cabecera {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+#inicioView .mi-dinero-etiqueta {
+    color:#547362;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.2px;
+}
+#inicioView .mi-dinero-cabecera h2 {
+    margin:4px 0 1px;
+    color:#17683b;
+    font-size:27px;
+    font-variant-numeric:tabular-nums;
+}
+#inicioView .mi-dinero-cabecera small,
+#inicioView .mi-dinero-nota {
+    color:#718278;
+    font-size:11px;
+}
+#inicioView .mi-dinero-icono {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:45px;
+    height:45px;
+    border-radius:14px;
+    background:#dff2e5;
+    color:#16834a;
+    font-size:17px;
+    font-weight:800;
+}
+#inicioView .mi-dinero-acciones {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+    margin-top:15px;
+}
+#inicioView .boton-capital {
+    min-height:42px;
+    padding:10px 8px;
+    border:1px solid #d7e9dc;
+    border-radius:11px;
+    background:#fff;
+    color:#23784f;
+    font-size:12px;
+    font-weight:700;
+}
+#inicioView .boton-capital-retirar { color:#59665e; border-color:#e5eae6; }
+#inicioView .formulario-capital {
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    margin-top:15px;
+    padding:14px;
+    border:1px solid #e3ece5;
+    border-radius:13px;
+    background:#fff;
+}
+#inicioView .formulario-capital[hidden] { display:none !important; }
+#inicioView .formulario-capital h3 { margin:0 0 3px; font-size:15px; }
+#inicioView .formulario-capital label { font-size:12px; font-weight:650; color:#405449; }
+#inicioView .formulario-capital input {
+    box-sizing:border-box;
+    width:100%;
+    min-height:43px;
+    padding:11px;
+    border:1px solid #dfe8e2;
+    border-radius:10px;
+    background:#fbfdfb;
+    font:inherit;
+}
+#inicioView .formulario-capital .botones-formulario { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+#inicioView .mi-dinero-nota { margin:12px 0 0; line-height:1.5; }
