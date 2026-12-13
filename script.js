@@ -73,9 +73,13 @@ function mostrarMovimientos() {
         titulo.textContent = m.concepto;
         const fecha = document.createElement("small");
         fecha.textContent = m.fecha;
+        const esIngreso = m.tipo === "venta" || m.tipo === "aporte";
+        const etiquetaTipo = m.tipo === "aporte" ? "Dinero agregado: " :
+            m.tipo === "retiro" ? "Dinero retirado: " : "";
+        if (etiquetaTipo) titulo.textContent = etiquetaTipo + (m.concepto || "");
         const monto = document.createElement("b");
-        monto.textContent = (m.tipo === "venta" ? "+" : "-") + formato(m.monto);
-        monto.style.color = m.tipo === "venta" ? "#16a36a" : "#e16c5c";
+        monto.textContent = (esIngreso ? "+" : "-") + formato(Number(m.monto || 0));
+        monto.style.color = esIngreso ? "#16a36a" : "#e16c5c";
         elemento.append(titulo, fecha, monto);
         lista.appendChild(elemento);
     });
@@ -174,7 +178,9 @@ function guardarProducto() {
         });
         movimientos.unshift({
             id: idCompra,
-            tipo: "compra_producto",
+            tipo: "gasto",
+            esCompraInventario: true,
+            productoId: idCompra,
             concepto: "Compra de inventario: " + nombre,
             monto: costo,
             fecha: fechaCompra
@@ -851,7 +857,9 @@ function obtenerResumenPeriodo(inicio, fin) {
         return fecha && fecha >= inicio && fecha < fin;
     });
     const ventas = operaciones.filter(m => m.tipo === "venta");
-    const gastos = operaciones.filter(m => m.tipo === "gasto");
+    // Las compras de inventario se muestran en Gastos, pero su costo se reconoce
+    // al vender la mercadería para evitar duplicarlo en la ganancia neta.
+    const gastos = operaciones.filter(m => m.tipo === "gasto" && !m.esCompraInventario);
     const totalVentas = ventas.reduce((s, v) => s + Number(v.monto || 0), 0);
     const totalGastos = gastos.reduce((s, g) => s + Number(g.monto || 0), 0);
     let costoMercaderia = 0;
@@ -894,7 +902,7 @@ function mostrarGraficoReporte(resumen, inicio, fin) {
         barras.push({
             etiqueta: desde.toLocaleDateString("es-PE", {day:"2-digit", month:"short"}),
             ventas: delDia.filter(m => m.tipo === "venta").reduce((s,m) => s + Number(m.monto || 0),0),
-            gastos: delDia.filter(m => m.tipo === "gasto").reduce((s,m) => s + Number(m.monto || 0),0)
+            gastos: delDia.filter(m => m.tipo === "gasto" && !m.esCompraInventario).reduce((s,m) => s + Number(m.monto || 0),0)
         });
     }
     titulo.textContent = dias === 1 ? "Actividad de hoy" : "Ventas y gastos por día";
@@ -1054,7 +1062,7 @@ function saldoCapitalActual() {
         .reduce((total, movimiento) => total + Number(movimiento.monto || 0), 0);
 
     const totalGastos = movimientos
-        .filter(movimiento => movimiento.tipo === "gasto")
+        .filter(movimiento => movimiento.tipo === "gasto" && !movimiento.esCompraInventario)
         .reduce((total, movimiento) => total + Number(movimiento.monto || 0), 0);
 
     return saldoAportesYRetiros + totalVentas - totalGastos;
@@ -1100,16 +1108,26 @@ function guardarMovimientoCapital() {
         alert("El retiro no puede superar el dinero agregado disponible.");
         return;
     }
+    const idMovimiento = Date.now();
+    const fechaMovimientoCapital = new Date().toLocaleDateString("es-PE");
     movimientosCapital.unshift({
-        id: Date.now(),
+        id: idMovimiento,
         tipo: tipoMovimientoCapital,
         concepto,
         monto,
-        fecha: new Date().toLocaleDateString("es-PE")
+        fecha: fechaMovimientoCapital
+    });
+    // Duplicado de visualización para que aportes y retiros aparezcan en Inicio.
+    movimientos.unshift({
+        id: idMovimiento,
+        tipo: tipoMovimientoCapital,
+        concepto,
+        monto,
+        fecha: fechaMovimientoCapital
     });
     guardarDatos();
     cerrarFormularioCapital();
-    actualizarSaldoCapital();
+    actualizarPanel();
     alert(tipoMovimientoCapital === "aporte"
         ? "Dinero agregado correctamente."
         : "Retiro registrado correctamente.");
