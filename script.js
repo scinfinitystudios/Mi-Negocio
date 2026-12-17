@@ -27,16 +27,10 @@ function actualizarPanel() {
         .filter(m => m.tipo === "gasto" && m.fecha === hoy)
         .reduce((total, m) => total + m.monto, 0);
 
-    // Las compras de inventario se muestran en Gastos, pero no generan
-    // una pérdida inmediata en la Ganancia del panel Inicio.
-    const gastosOperativosHoy = movimientos
-        .filter(m => m.tipo === "gasto" && m.fecha === hoy && !esCompraInventarioMovimiento(m))
-        .reduce((total, m) => total + m.monto, 0);
-
     document.getElementById("ventas").textContent = formato(ventasHoy);
     document.getElementById("gastos").textContent = formato(gastosHoy);
     document.getElementById("ganancias").textContent =
-        formato(Math.max(0, ventasHoy - gastosOperativosHoy));
+        formato(Math.max(0, ventasHoy - gastosHoy));
 
     mostrarMovimientos();
     actualizarSaldoCapital();
