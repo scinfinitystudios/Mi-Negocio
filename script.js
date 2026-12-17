@@ -872,19 +872,37 @@ function obtenerResumenPeriodo(inicio, fin) {
     const totalVentas = ventas.reduce((s, v) => s + Number(v.monto || 0), 0);
     const totalGastos = gastos.reduce((s, g) => s + Number(g.monto || 0), 0);
 
-    // El reporte muestra como costo de mercadería el costo total de los lotes
-    // comprados durante el período, incluso si aún no se han vendido unidades.
+    // La tarjeta Costo de mercadería refleja cuánto se invirtió en los lotes
+    // comprados durante el período, aunque todavía no se hayan vendido.
     const costoMercaderia = comprasInventario.reduce(
         (s, compra) => s + Number(compra.monto || 0), 0
     );
 
-    const gananciaBruta = totalVentas - costoMercaderia;
+    // La ganancia bruta crece únicamente cuando se venden unidades:
+    // (precio de venta - costo unitario) x cantidad vendida.
+    let gananciaBruta = 0;
+    let costosNoDisponibles = false;
+    ventas.forEach(venta => {
+        const cantidad = Number(venta.cantidad || 1);
+        let costoUnitario = Number(venta.costoUnitarioVenta);
+        if (!Number.isFinite(costoUnitario) || venta.costoUnitarioVenta === undefined) {
+            const producto = productos.find(p => p.id === venta.productoId);
+            if (producto) costoUnitario = obtenerCostoUnitario(producto);
+            else {
+                costosNoDisponibles = true;
+                costoUnitario = 0;
+            }
+        }
+        const costoVendido = costoUnitario * cantidad;
+        gananciaBruta += Number(venta.monto || 0) - costoVendido;
+    });
+
     return {
         operaciones, ventas, gastos, comprasInventario,
         totalVentas, totalGastos, costoMercaderia,
         gananciaBruta,
         gananciaNeta: gananciaBruta - totalGastos,
-        ventasEstimadas: false
+        ventasEstimadas: costosNoDisponibles
     };
 }
 
