@@ -825,13 +825,12 @@ input::placeholder {
 }
 .grafico-barras span {
     display:block;
-    width:28%;
+    width:42%;
     min-height:0;
     border-radius:4px 4px 0 0;
 }
 .barra-ventas { background:#16a36a; }
 .barra-gastos { background:#e16c5c; }
-.barra-compras { background:#d6a23d; }
 .grafico-columna small {
     color:var(--muted);
     font-size:9px;
