@@ -826,9 +826,9 @@ function fechaMovimiento(movimiento) {
 
     // Interpretar YYYY-MM-DD como fecha local para evitar desfases de zona horaria.
     if (typeof valor === "string") {
-        const iso = valor.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
-        if (iso) {
-            const fecha = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+        if (valor.length >= 10 && valor[4] === "-" && valor[7] === "-") {
+            const partesISO = valor.slice(0, 10).split("-").map(Number);
+            const fecha = new Date(partesISO[0], partesISO[1] - 1, partesISO[2]);
             return Number.isNaN(fecha.getTime()) ? null : fecha;
         }
     }
