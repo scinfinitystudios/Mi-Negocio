@@ -859,25 +859,34 @@ function obtenerResumenPeriodo(inicio, fin) {
     const ventas = operaciones.filter(m => m.tipo === "venta");
     // Las compras de inventario se muestran en Gastos, pero su costo se reconoce
     // al vender la mercadería para evitar duplicarlo en la ganancia neta.
+    const comprasInventario = operaciones.filter(m => m.tipo === "gasto" && m.esCompraInventario);
     const gastos = operaciones.filter(m => m.tipo === "gasto" && !m.esCompraInventario);
     const totalVentas = ventas.reduce((s, v) => s + Number(v.monto || 0), 0);
     const totalGastos = gastos.reduce((s, g) => s + Number(g.monto || 0), 0);
+    const totalComprasInventario = comprasInventario.reduce((s, compra) => s + Number(compra.monto || 0), 0);
     let costoMercaderia = 0;
     let ventasEstimadas = false;
+    let costosNoDisponibles = false;
     ventas.forEach(venta => {
         const cantidad = Number(venta.cantidad || 1);
         let costoUnitario = venta.costoUnitarioVenta;
         if (costoUnitario === undefined || costoUnitario === null || !Number.isFinite(Number(costoUnitario))) {
-            const producto = productos.find(p => p.id === venta.productoId);
-            costoUnitario = producto ? obtenerCostoUnitario(producto) : 0;
-            ventasEstimadas = true;
+            const producto = productos.find(p => String(p.id) === String(venta.productoId));
+            if (producto) {
+                costoUnitario = obtenerCostoUnitario(producto);
+                ventasEstimadas = true;
+            } else {
+                costoUnitario = 0;
+                costosNoDisponibles = true;
+            }
         }
         costoMercaderia += Number(costoUnitario || 0) * cantidad;
     });
     const gananciaBruta = totalVentas - costoMercaderia;
     return {
-        operaciones, ventas, gastos, totalVentas, totalGastos, costoMercaderia,
-        gananciaBruta, gananciaNeta: gananciaBruta - totalGastos, ventasEstimadas
+        operaciones, ventas, gastos, comprasInventario, totalVentas, totalGastos,
+        totalComprasInventario, costoMercaderia, gananciaBruta,
+        gananciaNeta: gananciaBruta - totalGastos, ventasEstimadas, costosNoDisponibles
     };
 }
 
@@ -963,14 +972,22 @@ function actualizarReporteGanancias() {
 
     document.getElementById("reporteVentas").textContent = formato(resumen.totalVentas);
     document.getElementById("reporteCosto").textContent = formato(resumen.costoMercaderia);
+    document.getElementById("reporteComprasInventario").textContent = formato(resumen.totalComprasInventario);
     document.getElementById("reporteBruta").textContent = formato(resumen.gananciaBruta);
     document.getElementById("reporteGastos").textContent = formato(resumen.totalGastos);
     const neta = document.getElementById("reporteNeta");
     neta.textContent = formato(resumen.gananciaNeta);
     neta.style.color = resumen.gananciaNeta >= 0 ? "var(--green)" : "#d65e4e";
     document.getElementById("reporteDetalle").textContent =
-        resumen.ventas.length + " ventas y " + resumen.gastos.length + " gastos en el período seleccionado.";
-    document.getElementById("reporteAviso").hidden = !resumen.ventasEstimadas;
+        resumen.ventas.length + " ventas, " + resumen.comprasInventario.length +
+        " compras de inventario y " + resumen.gastos.length + " gastos operativos en el período seleccionado.";
+    const avisoReporte = document.getElementById("reporteAviso");
+    avisoReporte.hidden = !resumen.ventasEstimadas && !resumen.costosNoDisponibles;
+    if (resumen.costosNoDisponibles) {
+        avisoReporte.textContent = "Hay ventas antiguas cuyo producto ya no existe en el inventario y no guardaron el costo de ese momento. Su costo no puede calcularse con precisión.";
+    } else {
+        avisoReporte.textContent = "Algunas ventas antiguas no guardan el costo unitario de ese momento. Su costo se estima con el costo actual registrado del producto.";
+    }
 
     document.getElementById("reporteAnterior").textContent = formato(anterior.gananciaNeta);
     const variacion = document.getElementById("reporteVariacion");
@@ -1004,7 +1021,17 @@ function actualizarReporteGanancias() {
     const topGastos = [...porGasto.entries()]
         .map(([nombre,total]) => ({nombre,total}))
         .sort((a,b) => b.total - a.total);
-    mostrarListaReporte("gastosDetalleReporte", topGastos, "No hay gastos registrados en este período.", "gasto");
+    mostrarListaReporte("gastosDetalleReporte", topGastos, "No hay gastos operativos registrados en este período.", "gasto");
+
+    const comprasPorProducto = new Map();
+    resumen.comprasInventario.forEach(compra => {
+        const nombre = (compra.concepto || "Compra de inventario").replace(/^Compra de inventario:\s*/i, "").trim();
+        comprasPorProducto.set(nombre, (comprasPorProducto.get(nombre) || 0) + Number(compra.monto || 0));
+    });
+    const listaCompras = [...comprasPorProducto.entries()]
+        .map(([nombre,total]) => ({nombre,total}))
+        .sort((a,b) => b.total - a.total);
+    mostrarListaReporte("comprasInventarioReporte", listaCompras, "No hay compras de inventario en este período.", "gasto");
 }
 
 function imprimirReporteGanancias() {
