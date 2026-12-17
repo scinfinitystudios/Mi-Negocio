@@ -329,15 +329,16 @@
                 </select>
                 <div class="reporte-tarjetas">
                     <div class="reporte-metrica"><span>Ventas</span><strong id="reporteVentas">S/ 0.00</strong></div>
-                    <div class="reporte-metrica"><span>Costo de mercadería</span><strong id="reporteCosto">S/ 0.00</strong></div>
+                    <div class="reporte-metrica"><span>Costo de mercadería vendida</span><strong id="reporteCosto">S/ 0.00</strong></div>
+                    <div class="reporte-metrica"><span>Compras de inventario</span><strong id="reporteComprasInventario">S/ 0.00</strong></div>
                     <div class="reporte-metrica"><span>Ganancia bruta</span><strong id="reporteBruta">S/ 0.00</strong></div>
-                    <div class="reporte-metrica"><span>Gastos</span><strong id="reporteGastos">S/ 0.00</strong></div>
+                    <div class="reporte-metrica"><span>Gastos operativos</span><strong id="reporteGastos">S/ 0.00</strong></div>
                 </div>
                 <div class="reporte-neto">
                     <span>GANANCIA NETA</span>
                     <strong id="reporteNeta">S/ 0.00</strong>
                 </div>
-                <p id="reporteDetalle" class="texto-ayuda">Incluye las operaciones del período seleccionado.</p>
+                <p id="reporteDetalle" class="texto-ayuda">Incluye ventas, costo de unidades vendidas, compras de inventario y gastos operativos del período.</p>
                 <p id="reporteAviso" class="reporte-aviso" hidden>Algunas ventas antiguas no guardan el costo unitario de ese momento. Su costo se estima con el costo actual registrado del producto.</p>
                 <div class="reporte-comparacion">
                     <div><span>Resultado del período anterior</span><strong id="reporteAnterior">S/ 0.00</strong></div>
@@ -352,6 +353,10 @@
                 <section class="reporte-bloque">
                     <h3>Productos más vendidos</h3>
                     <div id="productosTopReporte" class="reporte-lista"></div>
+                </section>
+                <section class="reporte-bloque">
+                    <h3>Compras de inventario</h3>
+                    <div id="comprasInventarioReporte" class="reporte-lista"></div>
                 </section>
                 <section class="reporte-bloque">
                     <h3>En qué gastaste</h3>
@@ -418,6 +423,6 @@
 
 </div>
 
-<script src="script.js?v=20261212-movimientos-capital-gastos"></script>
+<script src="script.js?v=20261216-reporte-inventario"></script>
 </body>
 </html>
