@@ -1067,8 +1067,6 @@ function mostrarGastos() {
     const lista = document.getElementById("listaGastos");
     const gastos = movimientos.filter(m => m.tipo === "gasto");
     const total = gastos.reduce((suma, gasto) => suma + Number(gasto.monto || 0), 0);
-    document.getElementById("resumenCantidadGastos").textContent = gastos.length;
-    document.getElementById("resumenTotalGastos").textContent = formato(total);
     lista.innerHTML = "";
     if (!gastos.length) {
         lista.innerHTML = '<div class="vacio"><p>Aún no tienes gastos.</p><small>Los gastos que registres aparecerán aquí.</small></div>';
