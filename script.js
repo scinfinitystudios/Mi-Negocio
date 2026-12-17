@@ -911,21 +911,22 @@ function mostrarGraficoReporte(resumen, inicio, fin) {
         barras.push({
             etiqueta: desde.toLocaleDateString("es-PE", {day:"2-digit", month:"short"}),
             ventas: delDia.filter(m => m.tipo === "venta").reduce((s,m) => s + Number(m.monto || 0),0),
-            gastos: delDia.filter(m => m.tipo === "gasto" && !m.esCompraInventario).reduce((s,m) => s + Number(m.monto || 0),0)
+            gastos: delDia.filter(m => m.tipo === "gasto" && !m.esCompraInventario).reduce((s,m) => s + Number(m.monto || 0),0),
+            compras: delDia.filter(m => m.tipo === "gasto" && m.esCompraInventario).reduce((s,m) => s + Number(m.monto || 0),0)
         });
     }
-    titulo.textContent = dias === 1 ? "Actividad de hoy" : "Ventas y gastos por día";
-    const maximo = Math.max(1, ...barras.flatMap(b => [b.ventas,b.gastos]));
+    titulo.textContent = dias === 1 ? "Actividad de hoy" : "Ventas, gastos y compras por día";
+    const maximo = Math.max(1, ...barras.flatMap(b => [b.ventas,b.gastos,b.compras]));
     barras.forEach(dato => {
         const grupo = document.createElement("div");
         grupo.className = "grafico-columna";
         const columnas = document.createElement("div");
         columnas.className = "grafico-barras";
-        [["ventas",dato.ventas],["gastos",dato.gastos]].forEach(([tipo,valor]) => {
+        [["ventas",dato.ventas],["gastos",dato.gastos],["compras",dato.compras]].forEach(([tipo,valor]) => {
             const barra = document.createElement("span");
             barra.className = "barra-" + tipo;
             barra.style.height = Math.max(valor > 0 ? 4 : 0, (valor / maximo) * 100) + "%";
-            barra.title = (tipo === "ventas" ? "Ventas: " : "Gastos: ") + formato(valor);
+            barra.title = (tipo === "ventas" ? "Ventas: " : tipo === "compras" ? "Compras de inventario: " : "Gastos: ") + formato(valor);
             columnas.appendChild(barra);
         });
         const etiqueta = document.createElement("small");
@@ -964,11 +965,16 @@ function actualizarReporteGanancias() {
     const hoy = new Date();
     const rango = obtenerRangoReporte(periodo, hoy);
     const resumen = obtenerResumenPeriodo(rango.inicio, rango.fin);
-    const duracion = rango.fin.getTime() - rango.inicio.getTime();
-    const anterior = obtenerResumenPeriodo(
-        new Date(rango.inicio.getTime() - duracion),
-        rango.inicio
-    );
+    let inicioAnterior;
+    let finAnterior = new Date(rango.inicio);
+    if (periodo === "dia") {
+        inicioAnterior = new Date(rango.inicio.getFullYear(), rango.inicio.getMonth(), rango.inicio.getDate() - 1);
+    } else if (periodo === "semana") {
+        inicioAnterior = new Date(rango.inicio.getFullYear(), rango.inicio.getMonth(), rango.inicio.getDate() - 7);
+    } else {
+        inicioAnterior = new Date(rango.inicio.getFullYear(), rango.inicio.getMonth() - 1, 1);
+    }
+    const anterior = obtenerResumenPeriodo(inicioAnterior, finAnterior);
 
     document.getElementById("reporteVentas").textContent = formato(resumen.totalVentas);
     document.getElementById("reporteCosto").textContent = formato(resumen.costoMercaderia);
