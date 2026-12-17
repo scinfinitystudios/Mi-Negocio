@@ -901,7 +901,8 @@ function obtenerResumenPeriodo(inicio, fin) {
         operaciones, ventas, gastos, comprasInventario,
         totalVentas, totalGastos, costoMercaderia,
         gananciaBruta,
-        gananciaNeta: gananciaBruta - totalGastos,
+        // Resultado neto de caja: ventas menos compras de inventario y gastos operativos.
+        gananciaNeta: totalVentas - costoMercaderia - totalGastos,
         ventasEstimadas: costosNoDisponibles
     };
 }
