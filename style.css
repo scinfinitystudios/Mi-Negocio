@@ -825,7 +825,7 @@ input::placeholder {
 }
 .grafico-barras span {
     display:block;
-    width:42%;
+    width:28%;
     min-height:0;
     border-radius:4px 4px 0 0;
 }
