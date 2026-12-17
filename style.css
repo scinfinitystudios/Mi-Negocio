@@ -831,6 +831,7 @@ input::placeholder {
 }
 .barra-ventas { background:#16a36a; }
 .barra-gastos { background:#e16c5c; }
+.barra-compras { background:#d6a23d; }
 .grafico-columna small {
     color:var(--muted);
     font-size:9px;
@@ -848,6 +849,7 @@ input::placeholder {
 .leyenda-reporte i { width:9px; height:9px; border-radius:3px; display:inline-block; }
 .leyenda-ventas { background:#16a36a; }
 .leyenda-gastos { background:#e16c5c; }
+.leyenda-compras { background:#d6a23d; }
 .reporte-lista { margin-top:10px; }
 .reporte-fila {
     display:flex;
