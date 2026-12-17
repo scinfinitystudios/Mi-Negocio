@@ -36,7 +36,7 @@ function actualizarPanel() {
     document.getElementById("ventas").textContent = formato(ventasHoy);
     document.getElementById("gastos").textContent = formato(gastosHoy);
     document.getElementById("ganancias").textContent =
-        formato(ventasHoy - gastosOperativosHoy);
+        formato(Math.max(0, ventasHoy - gastosOperativosHoy));
 
     mostrarMovimientos();
     actualizarSaldoCapital();
