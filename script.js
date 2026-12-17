@@ -27,10 +27,16 @@ function actualizarPanel() {
         .filter(m => m.tipo === "gasto" && m.fecha === hoy)
         .reduce((total, m) => total + m.monto, 0);
 
+    // Las compras de inventario se muestran en Gastos, pero no generan
+    // una pérdida inmediata en la Ganancia del panel Inicio.
+    const gastosOperativosHoy = movimientos
+        .filter(m => m.tipo === "gasto" && m.fecha === hoy && !esCompraInventarioMovimiento(m))
+        .reduce((total, m) => total + m.monto, 0);
+
     document.getElementById("ventas").textContent = formato(ventasHoy);
     document.getElementById("gastos").textContent = formato(gastosHoy);
     document.getElementById("ganancias").textContent =
-        formato(ventasHoy - gastosHoy);
+        formato(ventasHoy - gastosOperativosHoy);
 
     mostrarMovimientos();
     actualizarSaldoCapital();
@@ -778,7 +784,6 @@ document.getElementById("periodoReporte").addEventListener("change", actualizarR
 document.getElementById("imprimirReporte").addEventListener("click", imprimirReporteGanancias);
 document.getElementById("guardarGasto").addEventListener("click", guardarGasto);
 document.getElementById("cancelarGasto").addEventListener("click", cerrarFormularioGasto);
-document.getElementById("exportarDatos").addEventListener("click", exportarDatos);
 document.getElementById("productoVenta").addEventListener("change", actualizarPrecioVenta);
 document.getElementById("cantidadVenta").addEventListener("input", actualizarTotalVenta);
 document.getElementById("precioVenta").addEventListener("input", actualizarTotalVenta);
