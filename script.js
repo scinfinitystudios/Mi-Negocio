@@ -862,27 +862,29 @@ function obtenerResumenPeriodo(inicio, fin) {
         return fecha && fecha >= inicio && fecha < fin;
     });
     const ventas = operaciones.filter(m => m.tipo === "venta");
-    // Las compras de inventario se muestran en Gastos, pero su costo se reconoce
-    // al vender la mercadería para evitar duplicarlo en la ganancia neta.
-    const gastos = operaciones.filter(m => m.tipo === "gasto" && !m.esCompraInventario);
+    const comprasInventario = operaciones.filter(m =>
+        m.tipo === "gasto" && esCompraInventarioMovimiento(m)
+    );
+    const gastos = operaciones.filter(m =>
+        m.tipo === "gasto" && !esCompraInventarioMovimiento(m)
+    );
+
     const totalVentas = ventas.reduce((s, v) => s + Number(v.monto || 0), 0);
     const totalGastos = gastos.reduce((s, g) => s + Number(g.monto || 0), 0);
-    let costoMercaderia = 0;
-    let ventasEstimadas = false;
-    ventas.forEach(venta => {
-        const cantidad = Number(venta.cantidad || 1);
-        let costoUnitario = venta.costoUnitarioVenta;
-        if (costoUnitario === undefined || costoUnitario === null || !Number.isFinite(Number(costoUnitario))) {
-            const producto = productos.find(p => p.id === venta.productoId);
-            costoUnitario = producto ? obtenerCostoUnitario(producto) : 0;
-            ventasEstimadas = true;
-        }
-        costoMercaderia += Number(costoUnitario || 0) * cantidad;
-    });
+
+    // El reporte muestra como costo de mercadería el costo total de los lotes
+    // comprados durante el período, incluso si aún no se han vendido unidades.
+    const costoMercaderia = comprasInventario.reduce(
+        (s, compra) => s + Number(compra.monto || 0), 0
+    );
+
     const gananciaBruta = totalVentas - costoMercaderia;
     return {
-        operaciones, ventas, gastos, totalVentas, totalGastos, costoMercaderia,
-        gananciaBruta, gananciaNeta: gananciaBruta - totalGastos, ventasEstimadas
+        operaciones, ventas, gastos, comprasInventario,
+        totalVentas, totalGastos, costoMercaderia,
+        gananciaBruta,
+        gananciaNeta: gananciaBruta - totalGastos,
+        ventasEstimadas: false
     };
 }
 
