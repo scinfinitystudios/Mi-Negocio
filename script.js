@@ -293,8 +293,9 @@ function mostrarProductos() {
     const lista = document.getElementById("listaProductos");
     document.getElementById("totalProductos").textContent = productos.length;
     document.getElementById("stockBajo").textContent =
-        productos.filter(p => p.cantidad <= 5).length;
+        productos.filter(p => Number(p.cantidad) > 0 && Number(p.cantidad) <= 5).length;
     lista.innerHTML = "";
+
     if (productos.length === 0) {
         lista.innerHTML = `
             <div class="vacio">
@@ -304,7 +305,18 @@ function mostrarProductos() {
             </div>`;
         return;
     }
-    productos.forEach(producto => {
+
+    const agotados = productos
+        .filter(p => Number(p.cantidad) <= 0)
+        .sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es"));
+    const stockBajo = productos
+        .filter(p => Number(p.cantidad) > 0 && Number(p.cantidad) <= 5)
+        .sort((a, b) => Number(a.cantidad) - Number(b.cantidad));
+    const disponibles = productos
+        .filter(p => Number(p.cantidad) > 5)
+        .sort((a, b) => Number(a.cantidad) - Number(b.cantidad));
+
+    function crearTarjetaProducto(producto) {
         const tarjeta = document.createElement("div");
         tarjeta.className = "producto-card";
         const cabecera = document.createElement("div");
@@ -316,10 +328,12 @@ function mostrarProductos() {
         precio.className = "producto-precio";
         precio.textContent = formato(Number(producto.precio));
         cabecera.append(nombre, precio);
+
         const detalles = document.createElement("div");
         detalles.className = "producto-detalles";
         detalles.textContent = "Compra del lote: " + formato(Number(producto.costo)) +
             " · Existencias: " + producto.cantidad;
+
         const cantidadLote = Number(producto.cantidadInicial ?? producto.cantidad);
         const gananciaTotal = Number(producto.precio) * cantidadLote - Number(producto.costo);
         const resultadoVenta = Number(producto.precio) * cantidadLote;
@@ -330,14 +344,19 @@ function mostrarProductos() {
         const lineaResultado = document.createElement("div");
         lineaResultado.textContent = "Resultado de vender " + cantidadLote + " unidades: " + formato(resultadoVenta);
         ganancia.append(lineaGanancia, lineaResultado);
+
         const stock = document.createElement("span");
         stock.className = "stock-etiqueta";
-        if (producto.cantidad <= 5) {
+        if (Number(producto.cantidad) <= 0) {
             stock.classList.add("stock-alerta");
-            stock.textContent = producto.cantidad === 0 ? "Sin existencias" : "Stock bajo";
+            stock.textContent = "Agotado";
+        } else if (Number(producto.cantidad) <= 5) {
+            stock.classList.add("stock-alerta");
+            stock.textContent = "Stock bajo";
         } else {
             stock.textContent = "Stock disponible";
         }
+
         const accionesProducto = document.createElement("div");
         accionesProducto.className = "acciones-cliente";
         const editar = document.createElement("button");
@@ -356,8 +375,27 @@ function mostrarProductos() {
         });
         accionesProducto.append(editar, eliminar);
         tarjeta.append(cabecera, detalles, ganancia, stock, accionesProducto);
-        lista.appendChild(tarjeta);
-    });
+        return tarjeta;
+    }
+
+    function agregarGrupo(titulo, elementos, mensajeVacio) {
+        const encabezado = document.createElement("h3");
+        encabezado.textContent = titulo + " (" + elementos.length + ")";
+        lista.appendChild(encabezado);
+
+        if (elementos.length === 0 && mensajeVacio) {
+            const mensaje = document.createElement("p");
+            mensaje.className = "texto-ayuda";
+            mensaje.textContent = mensajeVacio;
+            lista.appendChild(mensaje);
+            return;
+        }
+        elementos.forEach(producto => lista.appendChild(crearTarjetaProducto(producto)));
+    }
+
+    agregarGrupo("Productos agotados", agotados, "No hay productos agotados.");
+    if (stockBajo.length) agregarGrupo("Stock bajo", stockBajo);
+    if (disponibles.length) agregarGrupo("Stock disponible", disponibles);
 }
 
 /* REGISTRO DE VENTAS CON INVENTARIO */
