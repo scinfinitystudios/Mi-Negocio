@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#10251f">
     <title>Mi negocio</title>
-    <link rel="stylesheet" href="style.css?v=20261216-reporte-ajuste1">
+    <link rel="stylesheet" href="style.css?v=20261216-reporte-restaurado">
 </head>
 
 <body>
@@ -309,12 +309,12 @@
         <!-- MAS -->
         <section id="masView" class="vista" hidden>
             <div class="encabezado-vista">
-                <h2>Reportes de ganancias</h2>
-                <p>Consulta ventas, costos y ganancias de tu negocio.</p>
+                <h2>Más opciones</h2>
+                <p>Controla los gastos y guarda una copia de tus datos.</p>
             </div>
             <section class="seccion-reportes">
                 <div class="encabezado-vista">
-                    <h3>Resultado por período</h3>
+                    <h2>Reportes de ganancias</h2>
                     <p>Consulta el resultado de tu negocio por período.</p>
                 </div>
                 <label class="buscador-label" for="periodoReporte">Período del reporte</label>
@@ -325,16 +325,15 @@
                 </select>
                 <div class="reporte-tarjetas">
                     <div class="reporte-metrica"><span>Ventas</span><strong id="reporteVentas">S/ 0.00</strong></div>
-                    <div class="reporte-metrica"><span>Costo de mercadería vendida</span><strong id="reporteCosto">S/ 0.00</strong></div>
-                    <div class="reporte-metrica"><span>Compras de inventario</span><strong id="reporteComprasInventario">S/ 0.00</strong></div>
+                    <div class="reporte-metrica"><span>Costo de mercadería</span><strong id="reporteCosto">S/ 0.00</strong></div>
                     <div class="reporte-metrica"><span>Ganancia bruta</span><strong id="reporteBruta">S/ 0.00</strong></div>
-                    <div class="reporte-metrica"><span>Gastos operativos</span><strong id="reporteGastos">S/ 0.00</strong></div>
+                    <div class="reporte-metrica"><span>Gastos</span><strong id="reporteGastos">S/ 0.00</strong></div>
                 </div>
                 <div class="reporte-neto">
                     <span>GANANCIA NETA</span>
                     <strong id="reporteNeta">S/ 0.00</strong>
                 </div>
-                <p id="reporteDetalle" class="texto-ayuda">Incluye ventas, costo de unidades vendidas, compras de inventario y gastos operativos del período.</p>
+                <p id="reporteDetalle" class="texto-ayuda">Incluye las operaciones del período seleccionado.</p>
                 <p id="reporteAviso" class="reporte-aviso" hidden>Algunas ventas antiguas no guardan el costo unitario de ese momento. Su costo se estima con el costo actual registrado del producto.</p>
                 <div class="reporte-comparacion">
                     <div><span>Resultado del período anterior</span><strong id="reporteAnterior">S/ 0.00</strong></div>
@@ -344,8 +343,44 @@
                     <h3>Actividad del período</h3>
                     <p class="texto-ayuda" id="tituloGraficoReporte">Ventas y gastos por día</p>
                     <div id="graficoReporte" class="grafico-reporte" role="img" aria-label="Gráfico de ventas y gastos"></div>
-                    <div class="leyenda-reporte"><span><i class="leyenda-ventas"></i>Ventas</span><span><i class="leyenda-gastos"></i>Gastos</span><span><i class="leyenda-compras"></i>Compras de inventario</span></div>
+                    <div class="leyenda-reporte"><span><i class="leyenda-ventas"></i>Ventas</span><span><i class="leyenda-gastos"></i>Gastos</span></div>
                 </section>
+                <section class="reporte-bloque">
+                    <h3>Productos más vendidos</h3>
+                    <div id="productosTopReporte" class="reporte-lista"></div>
+                </section>
+                <section class="reporte-bloque">
+                    <h3>En qué gastaste</h3>
+                    <div id="gastosDetalleReporte" class="reporte-lista"></div>
+                </section>
+                <button type="button" class="boton-secundario boton-exportar-reporte" id="imprimirReporte">Imprimir / Guardar reporte PDF</button>
+            </section>
+            <button class="boton-principal" id="gastoDesdeMas">+ Registrar gasto</button>
+            <div id="formularioGasto" class="formulario-producto" hidden>
+                <h3>Nuevo gasto</h3>
+                <label for="conceptoGasto">Concepto del gasto</label>
+                <input id="conceptoGasto" type="text" placeholder="Ej. Compra de bolsas">
+                <label for="montoGasto">Monto (S/)</label>
+                <input id="montoGasto" type="number" min="0.01" step="0.01" placeholder="0.00">
+                <div class="botones-formulario">
+                    <button class="boton-principal" id="guardarGasto">Guardar gasto</button>
+                    <button class="boton-secundario" id="cancelarGasto">Cancelar</button>
+                </div>
+            </div>
+            <div class="lista-productos">
+                <h3>Historial de gastos</h3>
+                <div id="listaGastos"></div>
+            </div>
+            <div class="lista-productos">
+                <h3>Copia de seguridad</h3>
+                <p class="texto-ayuda">Descarga tus productos, clientes y movimientos para conservar una copia.</p>
+                <button class="boton-secundario" id="exportarDatos">Descargar copia de seguridad</button>
+            </div>
+            <div class="vacio">
+                <p>Datos guardados en este dispositivo</p>
+                <small>La copia de seguridad te permite conservarlos. No se sincronizan automáticamente con otros teléfonos.</small>
+            </div>
+        </section>
                 <section class="reporte-bloque">
                     <h3>Productos más vendidos</h3>
                     <div id="productosTopReporte" class="reporte-lista"></div>
@@ -419,6 +454,6 @@
 
 </div>
 
-<script src="script.js?v=20261216-reporte-ajuste1"></script>
+<script src="script.js?v=20261216-reporte-restaurado"></script>
 </body>
 </html>
