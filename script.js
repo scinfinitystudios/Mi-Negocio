@@ -821,16 +821,36 @@ function guardarGasto() {
     alert("Gasto registrado correctamente.");
 }
 function fechaMovimiento(movimiento) {
-    if (movimiento.fechaHora) {
-        const fecha = new Date(movimiento.fechaHora);
-        return Number.isNaN(fecha.getTime()) ? null : new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+    const valor = movimiento.fechaHora || movimiento.fecha;
+    if (!valor) return null;
+
+    // Interpretar YYYY-MM-DD como fecha local para evitar desfases de zona horaria.
+    if (typeof valor === "string") {
+        const iso = valor.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+        if (iso) {
+            const fecha = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+            return Number.isNaN(fecha.getTime()) ? null : fecha;
+        }
     }
-    if (!movimiento.fecha) return null;
-    const partes = movimiento.fecha.split(/[\/.-]/);
-    if (partes.length !== 3) return null;
-    const [dia, mes, anio] = partes.map(Number);
+
+    const fechaCompleta = new Date(valor);
+    if (movimiento.fechaHora && !Number.isNaN(fechaCompleta.getTime())) {
+        return new Date(fechaCompleta.getFullYear(), fechaCompleta.getMonth(), fechaCompleta.getDate());
+    }
+
+    const partes = String(valor).split(/[\\/.-]/).map(Number);
+    if (partes.length !== 3 || partes.some(numero => !Number.isFinite(numero))) return null;
+    let dia, mes, anio;
+    if (partes[0] > 31) [anio, mes, dia] = partes;
+    else [dia, mes, anio] = partes;
     const fecha = new Date(anio, mes - 1, dia);
-    return Number.isNaN(fecha.getTime()) ? null : fecha;
+    return fecha.getFullYear() === anio && fecha.getMonth() === mes - 1 && fecha.getDate() === dia
+        ? fecha : null;
+}
+
+function esCompraInventarioMovimiento(movimiento) {
+    return Boolean(movimiento.esCompraInventario) ||
+        /^Compra de inventario:/i.test(String(movimiento.concepto || "").trim());
 }
 
 function obtenerRangoReporte(periodo, referencia = new Date()) {
@@ -859,8 +879,8 @@ function obtenerResumenPeriodo(inicio, fin) {
     const ventas = operaciones.filter(m => m.tipo === "venta");
     // Las compras de inventario se muestran en Gastos, pero su costo se reconoce
     // al vender la mercadería para evitar duplicarlo en la ganancia neta.
-    const comprasInventario = operaciones.filter(m => m.tipo === "gasto" && m.esCompraInventario);
-    const gastos = operaciones.filter(m => m.tipo === "gasto" && !m.esCompraInventario);
+    const comprasInventario = operaciones.filter(m => m.tipo === "gasto" && esCompraInventarioMovimiento(m));
+    const gastos = operaciones.filter(m => m.tipo === "gasto" && !esCompraInventarioMovimiento(m));
     const totalVentas = ventas.reduce((s, v) => s + Number(v.monto || 0), 0);
     const totalGastos = gastos.reduce((s, g) => s + Number(g.monto || 0), 0);
     const totalComprasInventario = comprasInventario.reduce((s, compra) => s + Number(compra.monto || 0), 0);
@@ -911,8 +931,8 @@ function mostrarGraficoReporte(resumen, inicio, fin) {
         barras.push({
             etiqueta: desde.toLocaleDateString("es-PE", {day:"2-digit", month:"short"}),
             ventas: delDia.filter(m => m.tipo === "venta").reduce((s,m) => s + Number(m.monto || 0),0),
-            gastos: delDia.filter(m => m.tipo === "gasto" && !m.esCompraInventario).reduce((s,m) => s + Number(m.monto || 0),0),
-            compras: delDia.filter(m => m.tipo === "gasto" && m.esCompraInventario).reduce((s,m) => s + Number(m.monto || 0),0)
+            gastos: delDia.filter(m => m.tipo === "gasto" && !esCompraInventarioMovimiento(m)).reduce((s,m) => s + Number(m.monto || 0),0),
+            compras: delDia.filter(m => m.tipo === "gasto" && esCompraInventarioMovimiento(m)).reduce((s,m) => s + Number(m.monto || 0),0)
         });
     }
     titulo.textContent = dias === 1 ? "Actividad de hoy" : "Ventas, gastos y compras por día";
